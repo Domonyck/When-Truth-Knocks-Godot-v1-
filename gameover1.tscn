@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" uid="uid://bc8n8iw1a8win" path="res://assets/Gemini_Generated_Image_jmz42tjmz42tjmz4.png" id="6_hhv6v"]
 [ext_resource type="Texture2D" uid="uid://bxtynx2j0gtgw" path="res://assets/Gemini_Generated_Image_tvsicftvsicftvsi.png" id="7_t0o31"]
 [ext_resource type="FontFile" uid="uid://1qviefdhvfht" path="res://WindowsDesktop/JMH Typewriter.otf" id="8_w12hp"]
+[ext_resource type="Texture2D" uid="uid://o8gaak37gfpw" path="res://assets/splatter1.png" id="9_uipyt"]
+[ext_resource type="Texture2D" uid="uid://sqqcyqdpb6n2" path="res://assets/splatter2.png" id="10_8f474"]
+[ext_resource type="Texture2D" uid="uid://lm8g4guwd11f" path="res://assets/splatter3.png" id="11_eeebv"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1vivr"]
 shader = ExtResource("1_rgeop")
@@ -47,7 +50,7 @@ shader_parameter/vignette_opacity = 0.5010000237975
 [node name="Node2D" type="Node2D" unique_id=116557089]
 script = ExtResource("1_nnb5j")
 restart_scene = "uid://ckxn5y828tr6s"
-you_delay = 1.0
+you_delay = 3.0
 failed_delay = 1.0
 buttons_delay = 1.0
 
@@ -153,3 +156,39 @@ theme_override_fonts/font = ExtResource("8_w12hp")
 theme_override_font_sizes/font_size = 83
 text = "QUIT"
 flat = true
+
+[node name="Splatter1" type="TextureRect" parent="." unique_id=1617061965]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 1924.0
+offset_bottom = 1082.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("9_uipyt")
+
+[node name="Splatter2" type="TextureRect" parent="." unique_id=755881547]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 2.0
+offset_right = 1923.0
+offset_bottom = 1082.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("10_8f474")
+
+[node name="Splatter3" type="TextureRect" parent="." unique_id=369765690]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 1921.0
+offset_bottom = 1081.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("11_eeebv")

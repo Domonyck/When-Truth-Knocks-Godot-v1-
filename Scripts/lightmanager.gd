@@ -73,8 +73,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B:
 		force_blackout()
 
-func force_blackout() -> void:
-	if is_blackout or _is_witness_active():   # <--- UPDATED
+## force = true ignores the "witness is busy" check (used by the game-over sequence).
+## silent = true skips the "You should check outside." notification.
+func force_blackout(force: bool = false, silent: bool = false) -> void:
+	if is_blackout:
+		return
+	if _is_witness_active() and not force:
 		return
 		
 	is_blackout = true
@@ -100,7 +104,9 @@ func force_blackout() -> void:
 		for child in computer2.get_children():
 			if (child is CollisionShape3D or child is CollisionPolygon3D) and not child.disabled:
 				child.disabled = true
-	Notify.show_message("You should check outside.", 10.0)
+	if not silent:
+		Notify.show_message("You should check outside.", 10.0)
+
 func _set_area_interactable(area: Area3D, enabled: bool) -> void:
 	if area == null:
 		return

@@ -83,6 +83,16 @@ var witness_exiting := false
 var welcome_already_shown: bool = false
 var _run_id: int = 0   # bumps on every reset so stale awaits can bail out
 
+# --- GENERIC INNER MONOLOGUE (used by the game-over sequence in anomaly.gd) ---
+signal monologue_finished
+var monologue_open: bool = false
+var monologue_lines: Array[String] = []
+var monologue_index: int = 0
+var _monologue_unlock_camera: bool = true
+var _box_fade_tween: Tween = null
+# True while the game-over sequence runs: freezes clock / witness spawning / jumpscares.
+var gameover_sequence_active: bool = false
+
 func _ready() -> void:
 	add_to_group("game_manager") 
 
@@ -127,7 +137,7 @@ func update_clocks(time_str_1: String, time_str_2: String) -> void:
 		clock_label_2.text = time_str_2
 
 func _input(event: InputEvent) -> void:
-	if not in_conversation and not intro_dialogue_open and not poster_pause_active:
+	if not in_conversation and not intro_dialogue_open and not poster_pause_active and not monologue_open:
 		return
 
 	var advance_pressed := false
@@ -156,6 +166,15 @@ func _input(event: InputEvent) -> void:
 		_active_type_tween.kill()
 		if dialogue_label:
 			dialogue_label.visible_characters = -1
+		return
+
+	# Generic monologue (game-over sequence): click advances / closes it.
+	if monologue_open:
+		monologue_index += 1
+		if monologue_index < monologue_lines.size():
+			_play_monologue_line(monologue_index)
+		else:
+			_end_monologue()
 		return
 
 	# Show the wanted poster after the Maya Reyes line (intro line index 3).
@@ -217,7 +236,7 @@ func _process(delta: float) -> void:
 				)
 
 	# 2. TIME SHIFT LOGIC (frozen while the opening monologue is running)
-	if not shift_ended and not in_intro:
+	if not shift_ended and not in_intro and not gameover_sequence_active:
 		if not is_witness_busy() and not witnesses.is_empty() and not _is_blackout_active():   # <--- UPDATED
 			next_witness_timer -= delta
 			if next_witness_timer <= 0.0:
@@ -485,6 +504,82 @@ func _end_intro() -> void:
 				return
 		dialogue_ui.visible = false
 
+# ---------------- GENERIC MONOLOGUE (game over) ----------------
+## Called by anomaly.gd right before the game-over monologues.
+func begin_gameover_sequence() -> void:
+	gameover_sequence_active = true
+	jumpscare_pending = false
+
+## Shows an inner monologue in the same dialogue box as the intro.
+## Usage: await game_manager.play_monologue(lines)
+## Returns once the player has clicked through the last line and the box has faded out.
+func play_monologue(lines: Array[String], unlock_camera_after: bool = true) -> void:
+	if lines.is_empty() or monologue_open:
+		return
+	monologue_lines = lines
+	monologue_index = 0
+	_monologue_unlock_camera = unlock_camera_after
+
+	var cam = get_tree().get_first_node_in_group("player_camera")
+	if cam and witness_target and cam.has_method("lock_on_target"):
+		cam.lock_on_target(witness_target)
+
+	if name_label: name_label.visible = false
+	if Accept: Accept.visible = false
+	if Decline: Decline.visible = false
+
+	if _box_fade_tween and _box_fade_tween.is_valid():
+		_box_fade_tween.kill()
+	if dialogue_ui:
+		dialogue_ui.visible = true
+		if dialogue_ui.get_child_count() > 0:
+			var ui_root = dialogue_ui.get_child(0)
+			if "modulate" in ui_root:
+				ui_root.modulate.a = 0.0
+				_box_fade_tween = create_tween()
+				_box_fade_tween.tween_property(ui_root, "modulate:a", 1.0, 0.5)
+
+	monologue_open = true
+	_play_monologue_line(0)
+	await monologue_finished
+
+func _play_monologue_line(idx: int) -> void:
+	if dialogue_label == null or idx >= monologue_lines.size():
+		return
+	dialogue_label.text = "[i]" + monologue_lines[idx] + "[/i]\n[i][color=#aaaaaa](Click to continue...)[/color][/i]"
+	dialogue_label.visible_characters = 0
+
+	var total_chars := dialogue_label.get_total_character_count()
+	var typing_duration := total_chars * 0.01
+
+	if _active_type_tween and _active_type_tween.is_valid():
+		_active_type_tween.kill()
+	_active_type_tween = create_tween()
+	_active_type_tween.tween_property(dialogue_label, "visible_characters", total_chars, typing_duration)
+
+func _end_monologue() -> void:
+	monologue_open = false
+	if _active_type_tween and _active_type_tween.is_valid():
+		_active_type_tween.kill()
+	_active_type_tween = null
+
+	if _monologue_unlock_camera:
+		var cam = get_tree().get_first_node_in_group("player_camera")
+		if cam and cam.has_method("unlock_camera"):
+			cam.unlock_camera()
+
+	if dialogue_ui and dialogue_ui.get_child_count() > 0:
+		var ui_root = dialogue_ui.get_child(0)
+		if "modulate" in ui_root:
+			if _box_fade_tween and _box_fade_tween.is_valid():
+				_box_fade_tween.kill()
+			_box_fade_tween = create_tween()
+			_box_fade_tween.tween_property(ui_root, "modulate:a", 0.0, 0.4)
+			await _box_fade_tween.finished
+	if dialogue_ui:
+		dialogue_ui.visible = false
+	monologue_finished.emit()
+
 func _on_close_button_pressed() -> void:
 	in_conversation = false
 	if name_label:
@@ -567,7 +662,7 @@ func show_time() -> void:
 
 func is_witness_busy() -> bool:
 	var door_has_visitor: bool = door != null and door.has_visitor
-	return in_intro or active_witness != null or waiting_for_door or witness_exiting or door_has_visitor
+	return in_intro or gameover_sequence_active or monologue_open or active_witness != null or waiting_for_door or witness_exiting or door_has_visitor
 
 func _is_anomaly_active() -> bool:
 	var a = get_tree().get_first_node_in_group("anomaly_manager")
@@ -588,6 +683,12 @@ func reset_state() -> void:
 	_active_type_tween = null
 
 	_hide_wanted_poster_focus()
+
+	# Cancel a game-over monologue / sequence if a reset happens mid-way
+	gameover_sequence_active = false
+	if monologue_open:
+		monologue_open = false
+		monologue_finished.emit()   # unblocks anything awaiting play_monologue()
 
 	# Cancel the opening monologue if a reset happens mid-way (it does not replay)
 	if in_intro:

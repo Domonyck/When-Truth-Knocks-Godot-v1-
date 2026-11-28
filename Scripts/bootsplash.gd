@@ -1,4 +1,3 @@
-
 extends Control
 
 @export var load_scene: PackedScene
@@ -8,6 +7,12 @@ extends Control
 @export var pause_time: float = 2.5
 @export var fade_out_time: float = 0.7
 @export var out_time: float = 0.3
+@export var custom_pause_times: Dictionary = {
+	"Screen1": 3.5,
+	"Screen2": 2.0,
+	"Screen3": 2.5,
+	"Screen4": 5.0,
+}
 
 @onready var splash_screen_container: Node = $SplashScreenContainer
 
@@ -49,7 +54,8 @@ func fade() -> void:
 			fade_in_time
 		)
 
-		tween.tween_interval(pause_time)
+		var current_pause: float = custom_pause_times.get(screen.name, pause_time)
+		tween.tween_interval(current_pause)
 
 		tween.tween_property(
 			screen,

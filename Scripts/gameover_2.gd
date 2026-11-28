@@ -13,6 +13,7 @@ extends Node2D
 @export var buttons_delay := 2.0
 @export var element_fade_time := 0.5
 @export var jumpscare_duration := 3.0
+@export var black_screen_delay := 4.0 # Time spent on black before the jumpscare
 
 @onready var vhs_layer_1: CanvasLayer = $CanvasLayer
 @onready var vhs_layer_2: CanvasLayer = $CanvasLayer2
@@ -26,8 +27,12 @@ extends Node2D
 @onready var quit_button: Button = $quit
 @onready var jumpscare: CanvasLayer = $jumpscare
 @onready var jumpscare_vhs: ColorRect = $jumpscare/ColorRect
+@onready var glitch: CanvasLayer = $Glitch
+@onready var glitch_effect: ColorRect = $Glitch/ColorRect
 
 var _fade_rect: ColorRect
+var _black_screen_layer: CanvasLayer
+var _black_screen: ColorRect
 var _jumpscare_player: AudioStreamPlayer
 var _sequence_started := false
 
@@ -41,6 +46,17 @@ func _ready() -> void:
 	var dominic = get_node_or_null("/root/dominic")
 	if dominic:
 		dominic.set_events_paused(true)
+	# Black screen shown after the video ends, behind the jumpscare layer.
+	_black_screen_layer = CanvasLayer.new()
+	_black_screen_layer.layer = 9
+	_black_screen_layer.visible = false
+	add_child(_black_screen_layer)
+	_black_screen = ColorRect.new()
+	_black_screen.color = Color.BLACK
+	_black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_black_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_black_screen_layer.add_child(_black_screen)
+
 	# Initial state
 	newspaper.visible = false
 	you.visible = false
@@ -78,6 +94,15 @@ func _ready() -> void:
 	await _fade_alpha(_fade_rect, 0.0, fade_in_time)
 	fade_layer.queue_free()
 
+func _process(_delta: float) -> void:
+	# Reveal each splatter at 7, 8, and 9 seconds into the video.
+	if not video.is_playing():
+		return
+
+	var video_time := video.get_stream_position()
+	if video_time >= 21:
+		glitch.visible = true;
+		glitch_effect.visible = true;
 
 func _on_video_finished() -> void:
 	if _sequence_started:
@@ -85,17 +110,19 @@ func _on_video_finished() -> void:
 	_sequence_started = true
 
 	# Hide both VHS layers, their ColorRects, and the video
+	glitch.visible = false;
+	glitch_effect.visible = false
 	vhs_layer_1.visible = false
 	vhs_layer_2.visible = false
 	vhs_1.visible = false
 	vhs_2.visible = false
 	video.visible = false
 
-	# --- First pass: newspaper -> you -> JUMPSCARE ---
-	await _show_newspaper()
-	await _wait(you_delay)
-	you.modulate.a = 1.0
-	you.visible = true
+	# --- Video ends: black screen -> JUMPSCARE ---
+	newspaper.visible = false
+	you.visible = false
+	_black_screen_layer.visible = true
+	await _wait(black_screen_delay)
 
 	# During jumpscare: only jumpscare's VHS is shown; CanvasLayer and CanvasLayer2 stay hidden
 	vhs_layer_1.visible = false
@@ -110,6 +137,7 @@ func _on_video_finished() -> void:
 	_jumpscare_player.stop()
 	jumpscare.visible = false
 	jumpscare_vhs.visible = false
+	_black_screen_layer.visible = false
 
 	# After jumpscare ends: make CanvasLayer, CanvasLayer2, VHS, and VHS2 visible
 	vhs_layer_1.visible = true

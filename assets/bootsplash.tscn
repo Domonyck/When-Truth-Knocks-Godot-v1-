@@ -114,6 +114,7 @@
 [ext_resource type="Texture2D" uid="uid://brq3hxu62ossn" path="res://assets/madewithgodot/frame_109_delay-0.03s.png" id="111_wfuds"]
 [ext_resource type="Texture2D" uid="uid://bfn8yne4cqy11" path="res://assets/Ending Cutscene.png" id="113_i334e"]
 [ext_resource type="Texture2D" uid="uid://dkv4c1lv0tq5l" path="res://assets/Ending Cutscene (5).png" id="114_5irsd"]
+[ext_resource type="Texture2D" uid="uid://uki4j0hc5gbn" path="res://assets/Content warning.png" id="115_5irsd"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_1vivr"]
 animations = [{
@@ -462,6 +463,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_cj3y8")
 load_scene = ExtResource("2_iks8v")
+pause_time = 3.0
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1502752194]
 layout_mode = 1
@@ -493,3 +495,7 @@ texture = ExtResource("113_i334e")
 [node name="Screen3" type="TextureRect" parent="SplashScreenContainer" unique_id=1740490244]
 layout_mode = 2
 texture = ExtResource("114_5irsd")
+
+[node name="Screen4" type="TextureRect" parent="SplashScreenContainer" unique_id=2037031310]
+layout_mode = 2
+texture = ExtResource("115_5irsd")

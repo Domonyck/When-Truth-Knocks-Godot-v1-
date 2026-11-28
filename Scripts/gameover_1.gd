@@ -14,6 +14,9 @@ extends Node2D
 @onready var vhs_layer_1: CanvasLayer = $CanvasLayer
 @onready var vhs_layer_2: CanvasLayer = $CanvasLayer2
 @onready var video: VideoStreamPlayer = $VideoStreamPlayer
+@onready var splatter_1: TextureRect = $Splatter1
+@onready var splatter_2: TextureRect = $Splatter2
+@onready var splatter_3: TextureRect = $Splatter3
 @onready var newspaper: TextureRect = $Newspaper
 @onready var you: TextureRect = $you
 @onready var failed: TextureRect = $failed
@@ -33,8 +36,14 @@ func _ready() -> void:
 	var dominic = get_node_or_null("/root/dominic")
 	if dominic:
 		dominic.set_events_paused(true)
+	# Keep both VHS CanvasLayers visible while the video is playing.
+	vhs_layer_1.visible = true
+	vhs_layer_2.visible = true
 	# Initial state
 	newspaper.visible = false
+	splatter_1.visible = false
+	splatter_2.visible = false
+	splatter_3.visible = false
 	you.visible = false
 	failed.visible = false
 	restart_button.visible = false
@@ -61,13 +70,30 @@ func _ready() -> void:
 	fade_layer.queue_free()
 
 
+func _process(_delta: float) -> void:
+	# Reveal each splatter at 7, 8, and 9 seconds into the video.
+	if not video.is_playing():
+		return
+
+	var video_time := video.get_stream_position()
+	if video_time >= 7.5:
+		splatter_1.visible = true
+	if video_time >= 8.5:
+		splatter_2.visible = true
+	if video_time >= 9.5:
+		splatter_3.visible = true
+
+
 func _on_video_finished() -> void:
 	if _sequence_started:
 		return
 	_sequence_started = true
 
-	# Hide both VHS layers and show the newspaper
+	# Keep the VHS CanvasLayers visible during the video, then hide them here.
 	video.visible = false
+	splatter_1.visible = false
+	splatter_2.visible = false
+	splatter_3.visible = false
 
 	newspaper.modulate.a = 0.0
 	newspaper.visible = true

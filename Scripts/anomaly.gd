@@ -25,7 +25,23 @@ const MAX_LIVES: int = 4
 
 # Optional: scene to load when the lives run out (e.g. "res://GameOver.tscn").
 # Leave empty to only emit the lives_exhausted signal.
-const GAME_OVER_SCENE: String = ""
+const GAME_OVER_SCENE: String = "res://gameover2.tscn"
+
+# Game-over sequence timings (seconds)
+const GAME_OVER_FADE_OUT: float = 1.5   # fade to black before switching scene
+const GAME_OVER_FADE_IN: float = 1.2    # fade from black on the game-over scene
+const GAME_OVER_DOOR_HOLD: float = 1.2  # how long the open door stays visible before the fade
+
+# Inner monologues played when the last life is lost (edit the text freely)
+var gameover_monologue_1: Array[String] = [
+	"Why is it so quiet all of a sudden? Even the storm outside has gone still...",
+	"And the witnesses... nobody has knocked in a long while. Why aren't they coming anymore?",
+]
+var gameover_monologue_2: Array[String] = [
+	"Again?! Another blackout? This is the last thing I need right now.",
+	"Flickering lights, strange noises, and now the power dying at random... What is wrong with this night?",
+]
+var _run_id: int = 0   # bumps on reset so a running game-over sequence can bail out
 
 # Seconds the player gets to secure the room, depending on which event played
 const WINDOW_NORMAL_WALK: float = 12.5
@@ -45,6 +61,8 @@ const SCRIPT_TABLE_LAMP: String = "tablelamp.gd"
 const SCRIPT_WALL_LAMP: String = "walllamp.gd"
 const SCRIPT_CEILING_FAN: String = "ceilingfan.gd"
 const SCRIPT_BLINDS: String = "static_body_3d.gd"
+const SCRIPT_COMPUTER: String = "computer_transition.gd"
+const SCRIPT_BILLBOARD: String = "Billboard.gd"
 
 var _lives: int = MAX_LIVES
 var _challenge_active: bool = false
@@ -101,6 +119,7 @@ func set_events_paused(paused: bool) -> void:
 
 # Fully reset state when returning to the title screen
 func reset_state() -> void:
+	_run_id += 1
 	events_paused = false
 	stop_all_audio()
 	if blinds_timer:
@@ -338,15 +357,177 @@ func _trigger_game_over() -> void:
 	_game_over = true
 	_challenge_active = false
 	stop_blinds_timer()
+	var my_run := _run_id
 	# Let the player read the last warning before everything ends
 	await get_tree().create_timer(GAME_OVER_DELAY).timeout
-	if not _game_over:
+	if _sequence_cancelled(my_run):
 		return # reset_state() was called while waiting
 	stop_all_audio()
 	print("ALL LIVES LOST - GAME OVER")
 	lives_exhausted.emit()
+	await _play_game_over_sequence(my_run)
+
+# ------------------------------------------------------------------
+# GAME-OVER SEQUENCE
+# monologue 1 -> forced blackout -> monologue 2 -> door opens -> fade -> gameover2.tscn
+# ------------------------------------------------------------------
+func _sequence_cancelled(my_run: int) -> bool:
+	return my_run != _run_id or not _game_over or not is_inside_tree()
+
+func _play_game_over_sequence(my_run: int) -> void:
+	var gm = get_tree().get_first_node_in_group("game_manager")
+	if gm == null or not gm.has_method("play_monologue"):
+		# No GameManager (e.g. a 2D level): skip the cinematic and go straight to game over
+		await _fade_to_game_over_scene(my_run)
+		return
+
+	# Wait until no witness is around and the player isn't in the middle of something
+	# (generator trip, choosing at the door...), so the monologue box is free to show.
+	while _witness_event_active() or _door_is_busy(gm):
+		await get_tree().process_frame
+		if _sequence_cancelled(my_run):
+			return
+
+	# Freeze clock, witness knocks and jumpscares from here on
+	gm.begin_gameover_sequence()
+
+	# If the computer or bulletin board is open, force the player out of it first
+	# and wait for the zoom-out to finish. The monologue only starts after that.
+	await _exit_overlays_for_game_over(my_run)
+	if _sequence_cancelled(my_run):
+		return
+
+	# 1) "Why is it so quiet? Why are no witnesses coming?"
+	await gm.play_monologue(gameover_monologue_1)
+	if _sequence_cancelled(my_run):
+		return
+	await get_tree().create_timer(0.8).timeout
+	if _sequence_cancelled(my_run):
+		return
+
+	# 2) Forced blackout (force = true ignores the witness check, silent = true hides the toast)
+	for lm in get_tree().get_nodes_in_group("light_manager"):
+		if lm.has_method("force_blackout"):
+			lm.force_blackout(true, true)
+	await get_tree().create_timer(2.5).timeout
+	if _sequence_cancelled(my_run):
+		return
+
+	# 3) "Another blackout?!" (camera stays locked on the door afterwards)
+	await gm.play_monologue(gameover_monologue_2, false)
+	if _sequence_cancelled(my_run):
+		return
+	await get_tree().create_timer(0.5).timeout
+	if _sequence_cancelled(my_run):
+		return
+
+	# 4) Door opens with its own animation
+	await _open_door_for_game_over(gm, my_run)
+	if _sequence_cancelled(my_run):
+		return
+	await get_tree().create_timer(GAME_OVER_DOOR_HOLD).timeout
+	if _sequence_cancelled(my_run):
+		return
+
+	# 5) Fade to black -> gameover2.tscn -> fade back in
+	await _fade_to_game_over_scene(my_run)
+
+## Forces the computer / bulletin board closed (if open or still zooming in) and waits
+## until the camera is back in the room. Gives up after 10 s so the game can never hang here.
+func _exit_overlays_for_game_over(my_run: int) -> void:
+	var waited := 0.0
+	while waited < 10.0:
+		var busy := false
+
+		var computer := _get_room_node(SCRIPT_COMPUTER)
+		if computer and "is_desktop_open" in computer:
+			if computer.is_desktop_open and not computer.is_transitioning:
+				computer.force_shutdown_desktop()   # closes overlay, unpauses, zooms camera back
+				busy = true
+			elif computer.is_desktop_open or computer.is_transitioning:
+				busy = true   # still zooming in/out: wait for it
+
+		var board := _get_room_node(SCRIPT_BILLBOARD)
+		if board and "is_billboard_open" in board:
+			if board.is_billboard_open and not board.is_transitioning:
+				# Freeing the overlay triggers Billboard.gd's own zoom_out_camera()
+				for overlay in get_tree().get_nodes_in_group("bulletinboard_overlay"):
+					if not overlay.is_queued_for_deletion():
+						overlay.queue_free()
+				busy = true
+			elif board.is_billboard_open or board.is_transitioning:
+				busy = true
+
+		if not busy:
+			break
+		await get_tree().create_timer(0.1).timeout
+		waited += 0.1
+		if _sequence_cancelled(my_run):
+			return
+
+	# Small breather so the monologue doesn't start the instant the camera lands
+	await get_tree().create_timer(0.5).timeout
+
+func _door_is_busy(gm) -> bool:
+	var door = gm.get("door")
+	if door == null:
+		return false
+	for prop in ["choosing", "at_breaker", "traveling", "is_animating"]:
+		if prop in door and door.get(prop):
+			return true
+	return false
+
+func _open_door_for_game_over(gm, my_run: int) -> void:
+	var door = gm.get("door")
+	if door == null:
+		return
+	if not ("is_open" in door and door.is_open):
+		# Same fallbacks GameManager uses when it opens the door for a leaving witness
+		if door.has_method("open_door"):
+			door.open_door()
+		elif door.has_method("open"):
+			door.open()
+		elif door.has_method("interact"):
+			door.interact()
+	# Give the animation time to start, then wait for it to finish (max 5 s)
+	await get_tree().create_timer(0.2).timeout
+	var waited := 0.0
+	while "is_animating" in door and door.is_animating and waited < 5.0:
+		await get_tree().create_timer(0.1).timeout
+		waited += 0.1
+		if _sequence_cancelled(my_run):
+			return
+
+func _fade_to_game_over_scene(my_run: int) -> void:
+	# The overlay lives on this autoload, so it survives the scene change
+	var layer := CanvasLayer.new()
+	layer.layer = 128
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var rect := ColorRect.new()
+	rect.color = Color.BLACK
+	rect.modulate.a = 0.0
+	rect.mouse_filter = Control.MOUSE_FILTER_STOP   # block clicks during the fade
+	layer.add_child(rect)
+	add_child(layer)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var fade_out := create_tween()
+	fade_out.tween_property(rect, "modulate:a", 1.0, GAME_OVER_FADE_OUT)
+	await fade_out.finished
+	if _sequence_cancelled(my_run):
+		layer.queue_free()
+		return
+
 	if GAME_OVER_SCENE != "":
-		get_tree().change_scene_to_file("res://gameover1.tscn")
+		get_tree().change_scene_to_file(GAME_OVER_SCENE)
+		# Let the new scene load and render a couple of frames before revealing it
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+	var fade_in := create_tween()
+	fade_in.tween_property(rect, "modulate:a", 0.0, GAME_OVER_FADE_IN)
+	await fade_in.finished
+	layer.queue_free()
 
 # ------------------------------------------------------------------
 # Room state helpers

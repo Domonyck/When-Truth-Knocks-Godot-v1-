@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://bc8n8iw1a8win" path="res://assets/Gemini_Generated_Image_jmz42tjmz42tjmz4.png" id="7_3ovqo"]
 [ext_resource type="Texture2D" uid="uid://bxtynx2j0gtgw" path="res://assets/Gemini_Generated_Image_tvsicftvsicftvsi.png" id="8_d7sjf"]
 [ext_resource type="FontFile" uid="uid://1qviefdhvfht" path="res://WindowsDesktop/JMH Typewriter.otf" id="9_mn0ln"]
+[ext_resource type="Shader" uid="uid://bv2axl63idg6u" path="res://Scripts/gameover2glitch.gdshader" id="12_3ovqo"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ao7jb"]
 shader = ExtResource("1_wcoyo")
@@ -58,11 +59,19 @@ shader_parameter/color_offset_multiplier = 0.074000003515
 shader_parameter/black_offset_multiplier = 0.1110000052725
 shader_parameter/color_offset = 0.04000000515988
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1vivr"]
+shader = ExtResource("12_3ovqo")
+shader_parameter/shake_power = 0.01
+shader_parameter/shake_rate = 1.0
+shader_parameter/shake_speed = 5.31
+shader_parameter/shake_block_size = 23.595
+shader_parameter/shake_color_rate = 0.014000000665
+
 [node name="Node2D" type="Node2D" unique_id=921510979]
 script = ExtResource("1_6mhin")
 restart_scene = "uid://ckxn5y828tr6s"
 jumpscare_sound = ExtResource("2_6fj58")
-you_delay = 1.0
+you_delay = 3.0
 failed_delay = 1.0
 buttons_delay = 1.0
 
@@ -187,6 +196,17 @@ texture = ExtResource("4_dfbvk")
 
 [node name="ColorRect" type="ColorRect" parent="jumpscare" unique_id=2061265290]
 material = SubResource("ShaderMaterial_6fj58")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Glitch" type="CanvasLayer" parent="." unique_id=839083350]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="Glitch" unique_id=980309502]
+material = SubResource("ShaderMaterial_1vivr")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
