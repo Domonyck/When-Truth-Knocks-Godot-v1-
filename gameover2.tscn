@@ -49,7 +49,7 @@ shader_parameter/vignette_opacity = 0.5010000237975
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6fj58"]
 shader = ExtResource("3_gfg35")
-shader_parameter/color_levels = 2.7340000348649998
+shader_parameter/color_levels = 2.734000034865
 shader_parameter/chromatic_aberration = 0.0090000004275
 shader_parameter/blur_amount = 0.0
 shader_parameter/brightness = 2.4390000921025
@@ -60,6 +60,7 @@ shader_parameter/color_offset = 0.04000000515988
 
 [node name="Node2D" type="Node2D" unique_id=921510979]
 script = ExtResource("1_6mhin")
+restart_scene = "uid://ckxn5y828tr6s"
 jumpscare_sound = ExtResource("2_6fj58")
 you_delay = 1.0
 failed_delay = 1.0
@@ -100,6 +101,7 @@ stream = ExtResource("3_byg1v")
 autoplay = true
 
 [node name="Newspaper" type="TextureRect" parent="." unique_id=851416264]
+modulate = Color(0.4599586, 0.45995867, 0.45995855, 1)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -171,6 +173,7 @@ text = "QUIT"
 flat = true
 
 [node name="jumpscare" type="CanvasLayer" parent="." unique_id=1420658620]
+visible = false
 
 [node name="TextureRect" type="TextureRect" parent="jumpscare" unique_id=1701011194]
 anchors_preset = 15

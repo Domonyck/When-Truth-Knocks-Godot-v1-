@@ -11,14 +11,14 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1vivr"]
 shader = ExtResource("1_rgeop")
-shader_parameter/color_levels = 16.7790007020025
+shader_parameter/color_levels = 15.1210006232475
 shader_parameter/chromatic_aberration = 0.0050000002375
 shader_parameter/blur_amount = 0.0
-shader_parameter/brightness = 1.5070000478325
-shader_parameter/saturation = 2.9470000924825
+shader_parameter/brightness = 1.3650000410874998
+shader_parameter/saturation = 1.7200000342
 shader_parameter/color_offset_multiplier = 0.004
-shader_parameter/black_offset_multiplier = 0.02400000114
-shader_parameter/color_offset = 0.009000003687379993
+shader_parameter/black_offset_multiplier = 0.0
+shader_parameter/color_offset = 0.004000003449879996
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8vrlf"]
 shader = ExtResource("2_b087f")
@@ -27,7 +27,7 @@ shader_parameter/scanlines_opacity = 0.54800002603
 shader_parameter/scanlines_width = 0.2050000097375
 shader_parameter/grille_opacity = 0.0
 shader_parameter/resolution = Vector2(1920, 1080)
-shader_parameter/pixelate = true
+shader_parameter/pixelate = false
 shader_parameter/roll = false
 shader_parameter/roll_speed = 2.76
 shader_parameter/roll_size = 3.5970001708575
@@ -36,7 +36,7 @@ shader_parameter/distort_intensity = 0.06800000323
 shader_parameter/noise_opacity = 0.16800000798
 shader_parameter/noise_speed = 5.0
 shader_parameter/static_noise_intensity = 0.0
-shader_parameter/aberration = 0.021000048497499924
+shader_parameter/aberration = 0.030000048925000078
 shader_parameter/brightness = 1.4
 shader_parameter/discolor = false
 shader_parameter/warp_amount = 0.0
@@ -46,6 +46,7 @@ shader_parameter/vignette_opacity = 0.5010000237975
 
 [node name="Node2D" type="Node2D" unique_id=116557089]
 script = ExtResource("1_nnb5j")
+restart_scene = "uid://ckxn5y828tr6s"
 you_delay = 1.0
 failed_delay = 1.0
 buttons_delay = 1.0
@@ -54,6 +55,17 @@ buttons_delay = 1.0
 
 [node name="VHS" type="ColorRect" parent="CanvasLayer" unique_id=63670375]
 material = SubResource("ShaderMaterial_1vivr")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=1174259202]
+
+[node name="VHS2" type="ColorRect" parent="CanvasLayer2" unique_id=1359335042]
+material = SubResource("ShaderMaterial_8vrlf")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -74,18 +86,8 @@ grow_vertical = 2
 stream = ExtResource("2_kaina")
 autoplay = true
 
-[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=1174259202]
-
-[node name="VHS2" type="ColorRect" parent="CanvasLayer2" unique_id=1359335042]
-material = SubResource("ShaderMaterial_8vrlf")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
 [node name="Newspaper" type="TextureRect" parent="." unique_id=421753210]
+modulate = Color(0.4506483, 0.4506483, 0.45064825, 1)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

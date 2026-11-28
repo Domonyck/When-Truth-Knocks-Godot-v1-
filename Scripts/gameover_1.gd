@@ -30,14 +30,16 @@ func _ready() -> void:
 	get_tree().paused = true
 	Engine.time_scale = 1.0
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
+	var dominic = get_node_or_null("/root/dominic")
+	if dominic:
+		dominic.set_events_paused(true)
 	# Initial state
 	newspaper.visible = false
 	you.visible = false
 	failed.visible = false
 	restart_button.visible = false
 	quit_button.visible = false
-
+	
 	restart_button.pressed.connect(_on_restart_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	video.finished.connect(_on_video_finished)
@@ -65,8 +67,6 @@ func _on_video_finished() -> void:
 	_sequence_started = true
 
 	# Hide both VHS layers and show the newspaper
-	vhs_layer_1.visible = false
-	vhs_layer_2.visible = false
 	video.visible = false
 
 	newspaper.modulate.a = 0.0
@@ -130,6 +130,7 @@ func _reset_everything() -> void:
 
 	var dominic = get_node_or_null("/root/dominic")   # autoload, as used in your pause menu
 	if dominic:
+		dominic.set_events_paused(false)
 		dominic.set_process(false)
 		if dominic.has_method("reset_state"):
 			dominic.reset_state()

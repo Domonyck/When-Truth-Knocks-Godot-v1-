@@ -38,7 +38,9 @@ func _ready() -> void:
 	get_tree().paused = true
 	Engine.time_scale = 1.0
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
+	var dominic = get_node_or_null("/root/dominic")
+	if dominic:
+		dominic.set_events_paused(true)
 	# Initial state
 	newspaper.visible = false
 	you.visible = false
@@ -180,6 +182,7 @@ func _reset_everything() -> void:
 
 	var dominic = get_node_or_null("/root/dominic")   # autoload, as used in your pause menu
 	if dominic:
+		dominic.set_events_paused(false)
 		dominic.set_process(false)
 		if dominic.has_method("reset_state"):
 			dominic.reset_state()

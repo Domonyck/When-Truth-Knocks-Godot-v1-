@@ -346,7 +346,7 @@ func _trigger_game_over() -> void:
 	print("ALL LIVES LOST - GAME OVER")
 	lives_exhausted.emit()
 	if GAME_OVER_SCENE != "":
-		get_tree().change_scene_to_file(GAME_OVER_SCENE)
+		get_tree().change_scene_to_file("res://gameover1.tscn")
 
 # ------------------------------------------------------------------
 # Room state helpers
