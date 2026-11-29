@@ -145,6 +145,7 @@ offset_bottom = 490.0
 texture_normal = ExtResource("9_lxbu2")
 
 [node name="Stage3" type="Panel" parent="." unique_id=1552680350]
+visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0

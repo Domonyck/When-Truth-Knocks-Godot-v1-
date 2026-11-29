@@ -121,8 +121,9 @@ var six_am_monologue_knock_2: Array[String] = [
 	"Heh... right. It's got to be a prank. Some kid with too much free time. Ha... ha.",
 ]
 var six_am_monologue_panic: Array[String] = [
-	"What the hell?! That's not a prank! Oh shit... oh shit, oh shit!",
-	"Who the fuck is out there?! Stop it! [b]STOP IT![/b]",
+	"[b]What the hell was that?![/b]",
+	"Who the f$@k is out there?! S-stop it! [b]I SAID STO-[/b]",
+	"(The player starts panicking and is stunned in place)"
 ]
 
 func _ready() -> void:

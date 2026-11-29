@@ -492,10 +492,10 @@ frame_progress = 1.0
 layout_mode = 2
 texture = ExtResource("113_i334e")
 
-[node name="Screen3" type="TextureRect" parent="SplashScreenContainer" unique_id=1740490244]
-layout_mode = 2
-texture = ExtResource("114_5irsd")
-
 [node name="Screen4" type="TextureRect" parent="SplashScreenContainer" unique_id=2037031310]
 layout_mode = 2
 texture = ExtResource("115_5irsd")
+
+[node name="Screen3" type="TextureRect" parent="SplashScreenContainer" unique_id=1740490244]
+layout_mode = 2
+texture = ExtResource("114_5irsd")
