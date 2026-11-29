@@ -71,9 +71,10 @@ shader_parameter/shake_color_rate = 0.014000000665
 script = ExtResource("1_6mhin")
 restart_scene = "uid://ckxn5y828tr6s"
 jumpscare_sound = ExtResource("2_6fj58")
-you_delay = 3.0
+you_delay = 2.0
 failed_delay = 1.0
 buttons_delay = 1.0
+black_screen_delay = 3.0
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1894204700]
 

@@ -5,6 +5,16 @@ extends Node
 @onready var wrong: AudioStreamPlayer = get_node_or_null("../WrongDecision")
 @onready var jumpscare: CanvasLayer = get_node_or_null("../Jumpscare")
 @onready var jumpscare_audio: AudioStreamPlayer = get_node_or_null("../Jumpscare/Fnaf4NightmareJumpscareSoundEffect")
+# 6 AM ending sounds (children of GameManager). Add an AudioStreamPlayer named "HeavyBreathing" for the last beat.
+@onready var jumpscare_texture: TextureRect = get_node_or_null("../Jumpscare/TextureRect")
+@onready var jumpscare_color_rect: ColorRect = get_node_or_null("../Jumpscare/ColorRect")
+@onready var alarm_sound: AudioStreamPlayer = get_node_or_null("Alarm")
+@onready var knock_1: AudioStreamPlayer = get_node_or_null("Knock1")
+@onready var knock_2: AudioStreamPlayer = get_node_or_null("Knock2")
+@onready var knock_3: AudioStreamPlayer = get_node_or_null("Knock3")
+@onready var knock_4: AudioStreamPlayer = get_node_or_null("Knock4")
+@onready var heavy_breathing: AudioStreamPlayer = get_node_or_null("HeavyBreathing")
+@onready var static_noise: AudioStreamPlayer = get_node_or_null("StaticNoise")
 @export var dialogue_ui: CanvasLayer 
 @export var name_label: RichTextLabel 
 @export var dialogue_label: RichTextLabel 
@@ -92,6 +102,28 @@ var _monologue_unlock_camera: bool = true
 var _box_fade_tween: Tween = null
 # True while the game-over sequence runs: freezes clock / witness spawning / jumpscares.
 var gameover_sequence_active: bool = false
+
+# --- 6 AM ENDING ---
+const SIX_AM_SCENE: String = "res://gameover1.tscn"
+var six_am_static_delay: float = 0.0   # seconds after the heavy breathing starts before the static noise kicks in
+var six_am_alarm_delay: float = 2.0   # seconds between the alarm starting and the investigator speaking
+var six_am_monologue_alarm: Array[String] = [
+	"Gah! What the... the alarm?! Why is it going off?",
+	"...Wait. Six in the morning? Already? I didn't even notice the time pass.",
+	"Fine. It's not finished, but it doesn't matter. I'll just finish it tomorrow.",
+]
+var six_am_monologue_knock_1: Array[String] = [
+	"Hm? Someone's at the door... who could it be at this hour?",
+	"[b]Come in![/b]",
+]
+var six_am_monologue_knock_2: Array[String] = [
+	"Still nothing. No answer, no footsteps... and now another knock.",
+	"Heh... right. It's got to be a prank. Some kid with too much free time. Ha... ha.",
+]
+var six_am_monologue_panic: Array[String] = [
+	"What the hell?! That's not a prank! Oh shit... oh shit, oh shit!",
+	"Who the fuck is out there?! Stop it! [b]STOP IT![/b]",
+]
 
 func _ready() -> void:
 	add_to_group("game_manager") 
@@ -274,9 +306,151 @@ func _on_6_am_reached() -> void:
 	print("6:00 AM REACHED! The shift is over.")
 	if clock_label:
 		clock_label.text = "6:00 AM"
+	_play_six_am_sequence()
+
+# ---------------- 6 AM ENDING ----------------
+# alarm -> monologue -> knock 1 -> monologue -> knock 2 -> monologue -> knock 3 + knock 4 x3
+# -> panic monologue -> blackout -> heavy breathing -> fade -> gameover1.tscn
+func _six_cancelled(my_run: int) -> bool:
+	return my_run != _run_id or not is_inside_tree() or not gameover_sequence_active
+
+func _seq_wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, false).timeout
+
+## Plays a sound and waits for it to finish (capped, so a long or looping stream can't stall the sequence).
+func _play_and_wait(player: AudioStreamPlayer, max_wait: float = 6.0) -> void:
+	if player == null or player.stream == null:
+		await _seq_wait(1.0)
+		return
+	player.play()
+	await _seq_wait(clampf(player.stream.get_length(), 0.5, max_wait))
+
+func _play_six_am_sequence() -> void:
+	if gameover_sequence_active:
+		return
+	if dominic.is_game_over():
+		return   # the life-loss game over is already running; let it finish
+	var my_run := _run_id
+	begin_gameover_sequence()
+	dominic.begin_external_sequence()   # freezes anomalies for the whole ending
+	_clear_witness_for_ending()
+	var start_ms := Time.get_ticks_msec()
+
+	# Alarm starts right away; the player is forced out of the computer / bulletin board meanwhile
+	if alarm_sound:
+		alarm_sound.play()
+	await dominic.exit_overlays_for_cutscene()
+	if _six_cancelled(my_run): return
+	set_interactions_locked(true, true)
+	var elapsed := (Time.get_ticks_msec() - start_ms) / 1000.0
+	await _seq_wait(maxf(0.0, six_am_alarm_delay - elapsed))
+	if _six_cancelled(my_run): return
+
+	# The camera stays locked on the marker for the whole ending (play_monologue locks it each time)
+	await play_monologue(six_am_monologue_alarm, false)
+	if _six_cancelled(my_run): return
+	if alarm_sound: alarm_sound.stop()
+	await _seq_wait(1.5)
+	if _six_cancelled(my_run): return
+
+	# Knock 1 -> "who is it?" / "Come in!" -> no reply
+	await _play_and_wait(knock_1)
+	if _six_cancelled(my_run): return
+	await _seq_wait(0.5)
+	await play_monologue(six_am_monologue_knock_1, false)
+	if _six_cancelled(my_run): return
+	await _seq_wait(2.5)   # silence: nobody answers
+	if _six_cancelled(my_run): return
+
+	# Knock 2 -> suspicious, laughs it off as a prank
+	await _play_and_wait(knock_2)
+	if _six_cancelled(my_run): return
+	await _seq_wait(0.5)
+	await play_monologue(six_am_monologue_knock_2, false)
+	if _six_cancelled(my_run): return
+	await _seq_wait(2.0)
+	if _six_cancelled(my_run): return
+
+	# Knock 3, then knock 4 three times
+	await _play_and_wait(knock_3)
+	if _six_cancelled(my_run): return
+	for i in 3:
+		await _play_and_wait(knock_4)
+		if _six_cancelled(my_run): return
+
+	# Panic
+	await _seq_wait(0.4)
+	await play_monologue(six_am_monologue_panic, false)
+	if _six_cancelled(my_run): return
+	await _seq_wait(0.5)
+	if _six_cancelled(my_run): return
+
+	# Blackout (force = true, silent = true), then heavy breathing in the dark
+	for lm in get_tree().get_nodes_in_group("light_manager"):
+		if lm.has_method("force_blackout"):
+			lm.force_blackout(true, true)
+	await _seq_wait(2.0)
+	if _six_cancelled(my_run): return
+	if heavy_breathing == null:
+		push_warning("GameManager: add an AudioStreamPlayer named 'HeavyBreathing' under GameManager for the 6 AM ending.")
+		_show_breathing_overlay(true)
+		await _seq_wait(3.0)
+	else:
+		_show_breathing_overlay(true)
+		heavy_breathing.play()
+		# Static noise joins in a few seconds after the breathing starts
+		await _seq_wait(six_am_static_delay)
+		if _six_cancelled(my_run): return
+		if static_noise:
+			static_noise.play()
+		# Let the breathing finish (capped at 10 s total)
+		var remaining := 10.0
+		if heavy_breathing.stream:
+			remaining = minf(heavy_breathing.stream.get_length(), 10.0)
+		await _seq_wait(maxf(1.0, remaining - six_am_static_delay))
+	if _six_cancelled(my_run): return
+	_show_breathing_overlay(false)
+
+	# Hard cut to black, then the game-over scene (no fade)
+	await dominic.cut_to_scene(SIX_AM_SCENE)
+
+## Shows only the jumpscare layer's ColorRect (the shader effect), not the scare picture.
+func _show_breathing_overlay(on: bool) -> void:
+	if jumpscare == null:
+		return
+	jumpscare.visible = on
+	if jumpscare_texture:
+		jumpscare_texture.visible = not on
+	if jumpscare_color_rect:
+		jumpscare_color_rect.visible = true
+	if on and jumpscare_audio:
+		jumpscare_audio.stop()   # visual only, no scream
+
+## If a witness is mid-conversation (or still knocking) when 6 AM hits, dismiss them so the ending has the room to itself.
+func _clear_witness_for_ending() -> void:
+	in_conversation = false
+	current_testimony = null
+	if _active_type_tween and _active_type_tween.is_valid():
+		_active_type_tween.kill()
+	_active_type_tween = null
+	if name_label: name_label.visible = false
+	if Accept: Accept.visible = false
+	if Decline: Decline.visible = false
+	if active_witness:
+		var w := active_witness
+		active_witness = null
+		if initial_transforms.has(w):
+			w.global_transform = initial_transforms[w]
+		w.visible = false
+	waiting_for_door = false
+	witness_exiting = false
+	if door and door.is_open and door.has_method("close_door"):
+		door.close_door()
 
 func _on_visitor_revealed() -> void:
 	waiting_for_door = false
+	if gameover_sequence_active:
+		return   # an ending is playing: no new witnesses
 	if witnesses.is_empty() and active_witness == null:
 		print("All witnesses have already visited!")
 		return
@@ -350,6 +524,8 @@ func _find_sprite_child(parent: Node) -> Node:
 	return null
 
 func _on_fade_finished() -> void:
+	if gameover_sequence_active:
+		return
 	if active_witness:
 		active_witness_id = active_witness.name.to_lower()
 		if active_witness_id == "classmate1":
@@ -509,6 +685,35 @@ func _end_intro() -> void:
 func begin_gameover_sequence() -> void:
 	gameover_sequence_active = true
 	jumpscare_pending = false
+	set_interactions_locked(true, false)   # door / computer / board can't be clicked during the cutscene
+
+## Locks (or unlocks) clicking on the door, computer and bulletin board.
+## include_overlay_flags = false is used while the computer/board may still be closing:
+## the extra "is_transitioning" flag would make the exit wait think they are still moving.
+var _overlay_flags_locked: bool = false
+var _interactions_locked: bool = false
+func set_interactions_locked(locked: bool, include_overlay_flags: bool = true) -> void:
+	if not locked and not _interactions_locked:
+		return   # nothing was locked, leave the scene's own settings alone
+	_interactions_locked = locked
+	if door:
+		door.input_ray_pickable = not locked
+		for c in door.get_children():
+			if c is CollisionShape3D or c is CollisionPolygon3D:
+				c.set_deferred("disabled", locked)
+	for script_file in ["computer_transition.gd", "Billboard.gd"]:
+		var node = dominic.get_room_node(script_file)
+		if node == null:
+			continue
+		node.input_ray_pickable = not locked
+		# interact() on both scripts returns early while is_transitioning is true
+		if include_overlay_flags and "is_transitioning" in node:
+			if locked:
+				node.is_transitioning = true
+			elif _overlay_flags_locked:
+				node.is_transitioning = false
+	if include_overlay_flags:
+		_overlay_flags_locked = locked
 
 ## Shows an inner monologue in the same dialogue box as the intro.
 ## Usage: await game_manager.play_monologue(lines)
@@ -686,6 +891,10 @@ func reset_state() -> void:
 
 	# Cancel a game-over monologue / sequence if a reset happens mid-way
 	gameover_sequence_active = false
+	set_interactions_locked(false)
+	for snd in [alarm_sound, knock_1, knock_2, knock_3, knock_4, heavy_breathing, static_noise]:
+		if snd and snd.playing:
+			snd.stop()
 	if monologue_open:
 		monologue_open = false
 		monologue_finished.emit()   # unblocks anything awaiting play_monologue()
@@ -786,6 +995,8 @@ func _play_jumpscare() -> void:
 	var my_run := _run_id
 
 	print("[Jumpscare] PLAYING")
+	if jumpscare_texture:
+		jumpscare_texture.visible = true
 	jumpscare.visible = true
 	if jumpscare_audio:
 		jumpscare_audio.play()

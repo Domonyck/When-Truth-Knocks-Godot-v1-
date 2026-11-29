@@ -82,6 +82,13 @@
 [ext_resource type="Shader" uid="uid://dq0k2o7gdyfuw" path="res://Scripts/jumpscare.gdshader" id="71_errsv"]
 [ext_resource type="Texture2D" uid="uid://cjmegksjvxx44" path="res://assets/missing.png" id="75_vthu4"]
 [ext_resource type="Shader" uid="uid://l334tu3lt2jj" path="res://Scripts/MayaPosterBlur.gdshader" id="76_ha37m"]
+[ext_resource type="AudioStream" uid="uid://ddhqmx56pbuoh" path="res://assets/Sounds/universfield-door-knock-291150.mp3" id="77_um5f3"]
+[ext_resource type="AudioStream" uid="uid://0wjy08txe545" path="res://assets/Sounds/universfield-fast-knocking-on-door-352704.mp3" id="78_1syxo"]
+[ext_resource type="AudioStream" uid="uid://bign4bijwgwxp" path="res://assets/Sounds/universfield-banging-on-door-192163 (mp3cut.net).mp3" id="79_4ntlq"]
+[ext_resource type="AudioStream" uid="uid://ckoqxt2sdkqkw" path="res://assets/Sounds/universfield-door-close-123784.mp3" id="80_1rpej"]
+[ext_resource type="AudioStream" uid="uid://wnwj8a1f685h" path="res://assets/freesound_community-alarm-clock-90867.mp3" id="81_vyryn"]
+[ext_resource type="AudioStream" uid="uid://mh2jpp2hur3t" path="res://assets/Sounds/ribhavagrawal-heavy-breathing-sound-effect-type-02-294195.mp3" id="82_1syxo"]
+[ext_resource type="AudioStream" uid="uid://csq2skvmqoctk" path="res://assets/Sounds/yarzur_ofc-sfx19-crash-338379.mp3" id="83_4ntlq"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_7bb4q"]
 
@@ -1123,6 +1130,38 @@ offset_bottom = 2020.0
 scale = Vector2(0.72751486, 0.43536156)
 texture = ExtResource("75_vthu4")
 
+[node name="Knock1" type="AudioStreamPlayer" parent="GameManager" unique_id=2027047851]
+stream = ExtResource("77_um5f3")
+volume_db = 14.282
+
+[node name="Knock2" type="AudioStreamPlayer" parent="GameManager" unique_id=584120016]
+stream = ExtResource("78_1syxo")
+volume_db = 22.169
+
+[node name="Knock3" type="AudioStreamPlayer" parent="GameManager" unique_id=1818068950]
+stream = ExtResource("79_4ntlq")
+volume_db = 19.408
+pitch_scale = 0.79
+
+[node name="Knock4" type="AudioStreamPlayer" parent="GameManager" unique_id=2091173216]
+stream = ExtResource("80_1rpej")
+volume_db = 9.155
+pitch_scale = 1.22
+
+[node name="Alarm" type="AudioStreamPlayer" parent="GameManager" unique_id=1110280942]
+stream = ExtResource("81_vyryn")
+volume_db = 10.985
+pitch_scale = 1.2
+
+[node name="HeavyBreathing" type="AudioStreamPlayer" parent="GameManager" unique_id=1591470641]
+stream = ExtResource("82_1syxo")
+volume_db = 9.521
+
+[node name="StaticNoise" type="AudioStreamPlayer" parent="GameManager" unique_id=1009297929]
+stream = ExtResource("83_4ntlq")
+volume_db = 24.0
+pitch_scale = 0.36
+
 [node name="WrongDecision" type="AudioStreamPlayer" parent="." unique_id=2014381312]
 stream = ExtResource("60_p7kvt")
 
@@ -1194,7 +1233,6 @@ transform = Transform3D(0.59010655, -35.836372, 14.117252, -68.11913, 1.3100256,
 mesh = SubResource("PlaneMesh_ky0sj")
 
 [node name="Jumpscare" type="CanvasLayer" parent="." unique_id=1652823639]
-visible = false
 
 [node name="Fnaf4NightmareJumpscareSoundEffect" type="AudioStreamPlayer" parent="Jumpscare" unique_id=787502936]
 stream = ExtResource("70_errsv")

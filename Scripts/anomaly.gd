@@ -31,6 +31,7 @@ const GAME_OVER_SCENE: String = "res://gameover2.tscn"
 const GAME_OVER_FADE_OUT: float = 1.5   # fade to black before switching scene
 const GAME_OVER_FADE_IN: float = 1.2    # fade from black on the game-over scene
 const GAME_OVER_DOOR_HOLD: float = 1.2  # how long the open door stays visible before the fade
+const GAME_OVER_CREAK_PAUSE_FRACTION: float = 0.5  # the door creak sound pauses at this point of its length (0.5 = halfway, 1.0 = never)
 
 # Inner monologues played when the last life is lost (edit the text freely)
 var gameover_monologue_1: Array[String] = [
@@ -42,6 +43,8 @@ var gameover_monologue_2: Array[String] = [
 	"Flickering lights, strange noises, and now the power dying at random... What is wrong with this night?",
 ]
 var _run_id: int = 0   # bumps on reset so a running game-over sequence can bail out
+# True while GameManager runs its own cutscene (6 AM ending) and borrows the helpers below
+var _external_sequence: bool = false
 
 # Seconds the player gets to secure the room, depending on which event played
 const WINDOW_NORMAL_WALK: float = 12.5
@@ -120,6 +123,7 @@ func set_events_paused(paused: bool) -> void:
 # Fully reset state when returning to the title screen
 func reset_state() -> void:
 	_run_id += 1
+	_external_sequence = false
 	events_paused = false
 	stop_all_audio()
 	if blinds_timer:
@@ -361,10 +365,12 @@ func _trigger_game_over() -> void:
 	# Let the player read the last warning before everything ends
 	await get_tree().create_timer(GAME_OVER_DELAY).timeout
 	if _sequence_cancelled(my_run):
+		print("[GameOver] cancelled during the delay (run=", my_run, "/", _run_id, " _game_over=", _game_over, ")")
 		return # reset_state() was called while waiting
 	stop_all_audio()
 	print("ALL LIVES LOST - GAME OVER")
 	lives_exhausted.emit()
+	print("[GameOver] starting sequence")
 	await _play_game_over_sequence(my_run)
 
 # ------------------------------------------------------------------
@@ -372,7 +378,50 @@ func _trigger_game_over() -> void:
 # monologue 1 -> forced blackout -> monologue 2 -> door opens -> fade -> gameover2.tscn
 # ------------------------------------------------------------------
 func _sequence_cancelled(my_run: int) -> bool:
-	return my_run != _run_id or not _game_over or not is_inside_tree()
+	return my_run != _run_id or not (_game_over or _external_sequence) or not is_inside_tree()
+
+func is_game_over() -> bool:
+	return _game_over
+
+# ---- Helpers GameManager uses for the 6 AM ending ----
+## Freezes all anomaly activity and lets the helpers below run outside a life-loss game over.
+func begin_external_sequence() -> void:
+	_external_sequence = true
+	_challenge_active = false
+	set_events_paused(true)
+
+func exit_overlays_for_cutscene() -> void:
+	await _exit_overlays_for_game_over(_run_id)
+
+## Public lookup of a room node by script file name (used by GameManager to lock interactions).
+func get_room_node(script_file: String) -> Node:
+	return _get_room_node(script_file)
+
+## Instant cut to black, then switch scene (no fade). The black layer survives the scene change.
+func cut_to_scene(scene_path: String, hold_black: float = 2.0) -> void:
+	var my_run := _run_id
+	var layer := CanvasLayer.new()
+	layer.layer = 128
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var rect := ColorRect.new()
+	rect.color = Color.BLACK
+	rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(rect)
+	add_child(layer)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	await get_tree().create_timer(hold_black).timeout
+	if _sequence_cancelled(my_run):
+		layer.queue_free()
+		return
+	if scene_path != "":
+		get_tree().change_scene_to_file(scene_path)
+		await get_tree().process_frame
+		await get_tree().process_frame
+	layer.queue_free()
+
+func fade_to_scene(scene_path: String) -> void:
+	await _fade_to_game_over_scene(_run_id, scene_path)
 
 func _play_game_over_sequence(my_run: int) -> void:
 	var gm = get_tree().get_first_node_in_group("game_manager")
@@ -383,9 +432,17 @@ func _play_game_over_sequence(my_run: int) -> void:
 
 	# Wait until no witness is around and the player isn't in the middle of something
 	# (generator trip, choosing at the door...), so the monologue box is free to show.
+	var wait_frames := 0
 	while _witness_event_active() or _door_is_busy(gm):
+		if not is_instance_valid(gm) or gm.get("gameover_sequence_active"):
+			print("[GameOver] aborted: the 6 AM ending is running")
+			return   # the 6 AM ending took over
+		wait_frames += 1
+		if wait_frames % 120 == 1:
+			print("[GameOver] waiting: witness_busy=", _witness_event_active(), " door_busy=", _door_is_busy(gm))
 		await get_tree().process_frame
 		if _sequence_cancelled(my_run):
+			print("[GameOver] cancelled while waiting (run/_game_over changed)")
 			return
 
 	# Freeze clock, witness knocks and jumpscares from here on
@@ -396,6 +453,8 @@ func _play_game_over_sequence(my_run: int) -> void:
 	await _exit_overlays_for_game_over(my_run)
 	if _sequence_cancelled(my_run):
 		return
+	if gm.has_method("set_interactions_locked"):
+		gm.set_interactions_locked(true, true)
 
 	# 1) "Why is it so quiet? Why are no witnesses coming?"
 	await gm.play_monologue(gameover_monologue_1)
@@ -489,6 +548,12 @@ func _open_door_for_game_over(gm, my_run: int) -> void:
 			door.open()
 		elif door.has_method("interact"):
 			door.interact()
+	# The door animation plays fully; only the creak SOUND is paused partway through
+	# (same idea as door.gd's creak_sound.stream_paused = true).
+	var creak := door.get("creak_sound") as AudioStreamPlayer
+	if creak:
+		_pause_creak_partway(creak, my_run)
+
 	# Give the animation time to start, then wait for it to finish (max 5 s)
 	await get_tree().create_timer(0.2).timeout
 	var waited := 0.0
@@ -498,7 +563,16 @@ func _open_door_for_game_over(gm, my_run: int) -> void:
 		if _sequence_cancelled(my_run):
 			return
 
-func _fade_to_game_over_scene(my_run: int) -> void:
+func _pause_creak_partway(sound: AudioStreamPlayer, my_run: int) -> void:
+	if GAME_OVER_CREAK_PAUSE_FRACTION >= 1.0 or sound.stream == null:
+		return
+	await get_tree().create_timer(sound.stream.get_length() * GAME_OVER_CREAK_PAUSE_FRACTION).timeout
+	if _sequence_cancelled(my_run):
+		return
+	if is_instance_valid(sound) and sound.playing:
+		sound.stream_paused = true
+
+func _fade_to_game_over_scene(my_run: int, scene_path: String = GAME_OVER_SCENE) -> void:
 	# The overlay lives on this autoload, so it survives the scene change
 	var layer := CanvasLayer.new()
 	layer.layer = 128
@@ -518,8 +592,8 @@ func _fade_to_game_over_scene(my_run: int) -> void:
 		layer.queue_free()
 		return
 
-	if GAME_OVER_SCENE != "":
-		get_tree().change_scene_to_file(GAME_OVER_SCENE)
+	if scene_path != "":
+		get_tree().change_scene_to_file(scene_path)
 		# Let the new scene load and render a couple of frames before revealing it
 		await get_tree().process_frame
 		await get_tree().process_frame

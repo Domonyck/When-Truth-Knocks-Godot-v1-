@@ -8,6 +8,7 @@ signal transition_triggered
 @export var open_animation_name: String = "open" # Match the animation name in AnimationPlayer
 @export var move_duration: float = 6.8
 @export var pass_through_distance: float = 2.0
+@export_range(0.05, 1.0) var creak_pause_fraction: float = 0.5 # the creak sound pauses at this point of its length (0.5 = halfway, 1.0 = never pauses)
 
 @export_group("Fade & Transition")
 @export var fade_in_duration: float = 2.0 # Seconds for the black overlay to fade out at the start of the scene
@@ -102,9 +103,21 @@ func _open_door() -> void:
 						anim_player.play(anim_name)
 						break
 
-		var creak_sound := door.get_node_or_null("Area3D/OpenCloseDoor")
-		if creak_sound and creak_sound.has_method("play"):
+		var creak_sound := door.get_node_or_null("Area3D/OpenCloseDoor") as AudioStreamPlayer
+		if creak_sound:
+			creak_sound.stream_paused = false
 			creak_sound.play()
+			_pause_creak_halfway(creak_sound)
+
+# The door animation plays fully; only the creak SOUND is paused partway through
+# (same idea as door.gd's creak_sound.stream_paused = true).
+func _pause_creak_halfway(sound: AudioStreamPlayer) -> void:
+	if creak_pause_fraction >= 1.0 or sound.stream == null:
+		return
+	var pause_after: float = sound.stream.get_length() * creak_pause_fraction
+	await get_tree().create_timer(pause_after).timeout
+	if is_instance_valid(sound) and sound.playing:
+		sound.stream_paused = true
 
 func _trigger_transition() -> void:
 	if _transition_started:
