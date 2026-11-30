@@ -183,7 +183,6 @@ text = "QUIT"
 flat = true
 
 [node name="jumpscare" type="CanvasLayer" parent="." unique_id=1420658620]
-visible = false
 
 [node name="TextureRect" type="TextureRect" parent="jumpscare" unique_id=1701011194]
 anchors_preset = 15

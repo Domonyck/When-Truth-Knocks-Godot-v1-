@@ -26,9 +26,30 @@ var has_original := false
 var _saved_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var blackout_active := false   # set by generator.gd
 func _ready() -> void:
+	# get_tree().paused = true is set by computer_transition.gd / Billboard.gd while their
+	# overlay is open. Everything the door needs to finish closing must keep running then.
+	# The door itself always runs so it can watch for the pause menu (see _process).
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_apply_pause_mode(false)
 	_set_buttons_visible(false)
 	go_to_breaker_button.pressed.connect(_on_go_to_breaker)
 	go_back_button.pressed.connect(_on_go_back)
+
+var _menu_paused := false
+
+# Overlays (desktop / bulletin board) pause the tree but the door must keep going.
+# The pause menu sets Engine meta "menu_paused" - only then should the door freeze.
+func _process(_delta: float) -> void:
+	var menu_paused: bool = Engine.get_meta("menu_paused", false)
+	if menu_paused != _menu_paused:
+		_menu_paused = menu_paused
+		_apply_pause_mode(menu_paused)
+
+func _apply_pause_mode(freeze: bool) -> void:
+	var mode := Node.PROCESS_MODE_PAUSABLE if freeze else Node.PROCESS_MODE_ALWAYS
+	animation_player.process_mode = mode
+	creak_sound.process_mode = mode
+	knocking_on_door_46237.process_mode = mode
 
 func trigger_knock() -> void:
 	if not is_open:
