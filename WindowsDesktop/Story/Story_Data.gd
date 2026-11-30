@@ -78,7 +78,7 @@ var witness_order: Array[String] = []
 var order: Array[String] = [INTRO_ID, "case1", "case2", "case3", "case4"]
 var interview_cases: Array[String] = ["case1", "case2", "case3", "case4"]
 var unlocked_order: Array[String] = []
-
+var accepted_witnesses: Array[String] = []
 var true_accepted_count: int = 0
 var last_knocked_witness_id: String = ""
 
@@ -87,6 +87,7 @@ func _ready() -> void:
 	new_game()
 
 func new_game() -> void:
+	accepted_witnesses.clear()
 	cases.clear()
 	witnesses.clear()
 	unlocked_order.clear()
@@ -430,6 +431,7 @@ func accept_true_testimony(witness_id: String = "") -> String:
 	cases[case_id].unlocked_by_witness = w_id
 
 	true_accepted_count += 1
+	accepted_witnesses.append(w_id)
 	unlocked_order.append(case_id)
 	_rebuild_article_order()
 	mark_case_unlocked(case_id)

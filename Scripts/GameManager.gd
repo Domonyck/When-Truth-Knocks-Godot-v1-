@@ -267,7 +267,10 @@ func _process(delta: float) -> void:
 					screen_pos.x - (name_label.size.x / 2),
 					screen_pos.y - vertical_pixel_offset
 				)
-
+	if not shift_ended and not in_intro and not gameover_sequence_active:
+		if active_witness == null and not witness_exiting and not waiting_for_door:
+			_merge_returning()
+		_refill_witnesses_if_stuck()
 	# 2. TIME SHIFT LOGIC (frozen while the opening monologue is running)
 	if not shift_ended and not in_intro and not gameover_sequence_active:
 		if not is_witness_busy() and not witnesses.is_empty() and not _is_blackout_active():   # <--- UPDATED
@@ -848,7 +851,7 @@ func _on_accept_pressed() -> void:
 
 func _on_decline_pressed() -> void:
 	if current_testimony and current_testimony.is_true:
-		StoryData.release_witness(current_witness_id)
+		StoryData.release_witness(active_witness_id)
 		returning_witnesses.append(active_witness)
 	current_testimony = null
 	_on_close_button_pressed()
@@ -940,7 +943,6 @@ func reset_state() -> void:
 	next_witness_timer = witness_interval
 	active_witness = null
 	active_witness_id = ""
-	current_witness_id = ""
 	current_testimony = null
 	current_conversation.clear()
 	conversation_index = 0
@@ -1006,7 +1008,32 @@ func _play_jumpscare() -> void:
 	if my_run != _run_id or not is_inside_tree():
 		return   # reset_state() already cleaned up
 	_end_jumpscare()
+	
+func _refill_witnesses_if_stuck() -> void:
+	if not witnesses.is_empty() or not returning_witnesses.is_empty():
+		return
+	if active_witness != null or waiting_for_door or witness_exiting:
+		return
+	if StoryData.get_true_accepted_count() >= StoryData.TRUE_TESTIMONY_CAP:
+		return
+	for child in characters_parent.get_children():
+		var id := _witness_id_for(child)
+		# only bring back witnesses who haven't already had their true line accepted
+		if StoryData.witnesses.has(id) and id not in StoryData.accepted_witnesses:
+			StoryData.release_witness(id)
+			witnesses.append(child)
+	Notify.show_message("Someone else is at the door...")
 
+func _witness_id_for(node: Node) -> String:
+	var id := node.name.to_lower()
+	if id == "classmate1": return "classmate1_friend"
+	if id == "classmate2": return "classmate2_bully"
+	return id
+func _merge_returning() -> void:
+	for w in returning_witnesses:
+		if not witnesses.has(w):
+			witnesses.append(w)
+	returning_witnesses.clear()
 func _end_jumpscare() -> void:
 	jumpscare_playing = false
 	if jumpscare:
