@@ -1049,11 +1049,11 @@ volume_db = 7.638
 
 [node name="BarkFartXRsy1he" type="AudioStreamPlayer" parent="SubViewportContainer/Generator" unique_id=211462977]
 stream = ExtResource("64_q2ksf")
-volume_db = 3.819
+volume_db = -1.674
 
 [node name="FreesoundCommunityCatsFighting73284" type="AudioStreamPlayer" parent="SubViewportContainer/Generator" unique_id=1747686317]
 stream = ExtResource("63_flbix")
-volume_db = 14.983
+volume_db = 21.208
 
 [node name="FreesoundCommunityRunningInGrass6237" type="AudioStreamPlayer" parent="SubViewportContainer/Generator" unique_id=1337869211]
 stream = ExtResource("64_2s6p1")
@@ -1064,7 +1064,7 @@ stream = ExtResource("65_q8wn6")
 
 [node name="PlanktonAugh" type="AudioStreamPlayer" parent="SubViewportContainer/Generator" unique_id=1037605700]
 stream = ExtResource("66_q2ksf")
-volume_db = -4.994
+volume_db = -11.219
 
 [node name="Powerdown" type="AudioStreamPlayer" parent="SubViewportContainer/Generator" unique_id=394610695]
 stream = ExtResource("56_2syam")
@@ -1074,6 +1074,7 @@ stream = ExtResource("58_p7kvt")
 
 [node name="Mrstokes302PsstWhisperSfxMrstokes302418603" type="AudioStreamPlayer" parent="SubViewportContainer/Generator" unique_id=1570181782]
 stream = ExtResource("69_fosux")
+volume_db = 2.563
 
 [node name="SpotLight3D" type="SpotLight3D" parent="SubViewportContainer/Generator" unique_id=478902083]
 transform = Transform3D(0.015542739, 0.00088149385, 0.002701969, -0.0018855251, 0.015279168, 0.005860417, -0.0022786001, -0.006029426, 0.014986852, 0.15694988, 1.2342271, 0.83251965)

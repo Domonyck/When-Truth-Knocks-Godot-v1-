@@ -39,11 +39,11 @@ const REAL_SECONDS_PER_GAME_HOUR: float = 120.0 # 120 seconds = 2 real minutes
 var shift_ended: bool = false
 # --- RANDOM JUMPSCARE ---
 @export_group("Jumpscare")
-@export var jumpscare_start_time: float = 480.0   # 8 real minutes of shift time
+@export var jumpscare_start_time: float = 420.0   # 8 real minutes of shift time
 @export var jumpscare_roll_interval: float = 10.0 # how often it rolls the dice after 8 min
 @export_range(0.0, 1.0) var jumpscare_chance: float = 0.15 # chance per roll
 @export var jumpscare_duration: float = 2.0       # visible + audio length
-@export var jumpscare_cooldown: float = 180.0     # seconds after a jumpscare before it can be rolled again
+@export var jumpscare_cooldown: float = 120.0     # seconds after a jumpscare before it can be rolled again
 var jumpscare_pending: bool = false   # chance succeeded, waiting for player to leave PC/board
 var _jumpscare_cooldown_left: float = 0.0
 var jumpscare_playing: bool = false
