@@ -33,6 +33,7 @@
 [ext_resource type="Shader" uid="uid://csl0dj0kglv7v" path="res://overlay.gdshader" id="36_tqqiv"]
 [ext_resource type="Shader" uid="uid://dyc8oegt1unci" path="res://Scripts/new.gdshader" id="37_8dklc"]
 [ext_resource type="PackedScene" uid="uid://clyu56rrwntd2" path="res://assets/bilboard.glb" id="38_w38h4"]
+[ext_resource type="AudioStream" uid="uid://dmclih6ji0teb" path="res://assets/Sounds/freesound_community-tuning-radio-7150.mp3" id="39_0whft"]
 [ext_resource type="PackedScene" uid="uid://dndcerk53c3mh" path="res://assets/coffee_mug_school_project.glb" id="40_clwvg"]
 [ext_resource type="PackedScene" uid="uid://n4js8nvhuj4j" path="res://assets/street.glb" id="41_sm0qb"]
 [ext_resource type="PackedScene" uid="uid://cqmn18xn636es" path="res://assets/potted_plant_mediterranean_med_leaf_low_poly.glb" id="42_fj6p6"]
@@ -635,5 +636,8 @@ omni_attenuation = -0.588
 
 [node name="Sketchfab_Scene" parent="." unique_id=1161000016 instance=ExtResource("40_clwvg")]
 transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -18.423018, -4.7342987, 45.645607)
+
+[node name="FreesoundCommunityTuningRadio7150" type="AudioStreamPlayer" parent="." unique_id=1763388281]
+stream = ExtResource("39_0whft")
 
 [connection signal="input_event" from="StaticBody3D" to="StaticBody3D" method="_on_input_event"]
