@@ -109,7 +109,7 @@ var gameover_sequence_active: bool = false
 ## Turn this off if you would rather call start_case_solved_ending() from your own trigger.
 @export var trigger_ending_on_true_cap: bool = true
 @export_file("*.tscn") var ending_scene_path: String = "res://MainRoomEnding.tscn"
-@export var week_later_text: String = "A week later"
+@export var week_later_text: String = "A Week Later"
 @export var week_later_font: Font
 var case_solved_active: bool = false
 var _ending_overlay: CanvasLayer = null
@@ -124,10 +124,10 @@ var case_solved_monologue: Array[String] = [
 	"No time to celebrate, though. People who profit from this won't take kindly to whoever exposed them. I should keep a low profile for now. Stay quiet. Stay careful.",
 ]
 var case_solved_news: Array[String] = [
-	"[color=black][b]News Anchor:[/b] Breaking news this hour. The parents of Maya Reyes have been sentenced to imprisonment for exploiting their own daughter.[/color]",
-	"[color=black][b]News Anchor:[/b] Authorities say the couple, pushed to the edge by extreme poverty, used their child to make ends meet.[/color]",
-	"[color=black][b]News Anchor:[/b] Investigators now believe this was no isolated case. A massive syndicate has been manipulating struggling families into using their own children for exploitation, and the families' desperation was the weapon.[/color]",
-	"[color=black][b]News Anchor:[/b] Maya Reyes herself has still not been found. But thanks to the newly surfaced information, the trafficking of children, and the case of Maya Reyes, will be brought to light once more.[/color]",
+	"[outline_size=1][color=black][b]News Anchor:[/b] Breaking news this hour. The parents of Maya Reyes have been sentenced to imprisonment for exploiting their own daughter.[/color][/outline]",
+	"[outline_size=1][color=black][b]News Anchor:[/b] Authorities say the couple, pushed to the edge by extreme poverty, used their child to make ends meet.[/color][/outline]",
+	"[outline_size=1][color=black][b]News Anchor:[/b] Investigators now believe this was no isolated case. A massive syndicate has been manipulating struggling families into using their own children for exploitation, and the families' desperation was the weapon.[/color][/outline]",
+	"[outline_size=1][color=black][b]News Anchor:[/b] Maya Reyes herself has still not been found. But thanks to the newly surfaced information, the trafficking of children, and the case of Maya Reyes, will be brought to light once more.[/color][/outline]",
 ]
 
 # --- 6 AM ENDING ---
@@ -404,6 +404,7 @@ func start_case_solved_ending() -> void:
 	if news_audio and news_audio.playing:
 		news_audio.stop()
 	_ending_rect.color = Color.BLACK
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 	var card := create_tween()
 	card.tween_property(_ending_label, "modulate:a", 1.0, 1.5)
 	await card.finished

@@ -90,7 +90,7 @@
 [ext_resource type="AudioStream" uid="uid://wnwj8a1f685h" path="res://assets/freesound_community-alarm-clock-90867.mp3" id="81_vyryn"]
 [ext_resource type="AudioStream" uid="uid://mh2jpp2hur3t" path="res://assets/Sounds/ribhavagrawal-heavy-breathing-sound-effect-type-02-294195.mp3" id="82_1syxo"]
 [ext_resource type="AudioStream" uid="uid://csq2skvmqoctk" path="res://assets/Sounds/yarzur_ofc-sfx19-crash-338379.mp3" id="83_4ntlq"]
-[ext_resource type="AudioStream" uid="uid://xe85jdf7b8mb" path="res://assets/Sounds/freesound_community-am-band-static-6036.mp3" id="84_1rpej"]
+[ext_resource type="AudioStream" uid="uid://dmclih6ji0teb" path="res://assets/Sounds/freesound_community-tuning-radio-7150.mp3" id="85_vyryn"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_7bb4q"]
 
@@ -1168,8 +1168,8 @@ volume_db = 24.0
 pitch_scale = 0.36
 
 [node name="news_report" type="AudioStreamPlayer" parent="GameManager" unique_id=1389464483]
-stream = ExtResource("84_1rpej")
-volume_db = 15.134
+stream = ExtResource("85_vyryn")
+volume_db = 10.373
 
 [node name="WrongDecision" type="AudioStreamPlayer" parent="." unique_id=2014381312]
 stream = ExtResource("60_p7kvt")

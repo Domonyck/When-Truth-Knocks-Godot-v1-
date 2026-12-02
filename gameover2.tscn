@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://bxtynx2j0gtgw" path="res://assets/Gemini_Generated_Image_tvsicftvsicftvsi.png" id="8_d7sjf"]
 [ext_resource type="FontFile" uid="uid://1qviefdhvfht" path="res://WindowsDesktop/JMH Typewriter.otf" id="9_mn0ln"]
 [ext_resource type="Shader" uid="uid://bv2axl63idg6u" path="res://Scripts/gameover2glitch.gdshader" id="12_3ovqo"]
+[ext_resource type="AudioStream" uid="uid://c6a7qnntlkdgl" path="res://assets/Sounds/freesound_community-radio-35252.mp3" id="13_d7sjf"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ao7jb"]
 shader = ExtResource("1_wcoyo")
@@ -212,3 +213,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="FreesoundCommunityRadio35252" type="AudioStreamPlayer" parent="." unique_id=1494085123]
+stream = ExtResource("13_d7sjf")

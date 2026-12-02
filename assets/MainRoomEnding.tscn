@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://d1wad0t22blxd" path="res://Scripts/main_room_ending.gd" id="1_g4l4q"]
 [ext_resource type="PackedScene" uid="uid://btgir8ari1brq" path="res://assets/NewRoom.glb" id="2_48cpc"]
+[ext_resource type="AudioStream" uid="uid://bxo3thfnoij25" path="res://assets/Sounds/andriig-sleep-sleep-music-576447.mp3" id="2_obrei"]
+[ext_resource type="AudioStream" uid="uid://coops8upx6p4a" path="res://assets/Sounds/freesound_community-morning-small-town-birds-doves-robins-crows-chickadees-golden-190823-18937.mp3" id="3_elrbw"]
 [ext_resource type="Texture2D" uid="uid://byd37yo4crqtv" path="res://assets/ceilingfan_Image_0.jpg" id="3_obrei"]
 [ext_resource type="Texture2D" uid="uid://b7coqh4pki84i" path="res://assets/ceilingfan_Image_1.png" id="4_elrbw"]
 [ext_resource type="Texture2D" uid="uid://bu2unt2hv5an1" path="res://assets/ceilingfan_Image_2.jpg" id="5_pxp8q"]
@@ -364,6 +366,18 @@ shader_parameter/dim_amount = 0.28
 [node name="Node3D" type="Node3D" unique_id=445881080]
 script = ExtResource("1_g4l4q")
 
+[node name="AndriigSleepSleepMusic576447" type="AudioStreamPlayer" parent="." unique_id=995855855]
+stream = ExtResource("2_obrei")
+volume_db = -5.127
+autoplay = true
+parameters/looping = true
+
+[node name="FreesoundCommunityMorningSmallTownBirdsDovesRobinsCrowsChickadeesGolden19082318937" type="AudioStreamPlayer" parent="." unique_id=816256739]
+stream = ExtResource("3_elrbw")
+volume_db = 17.211
+autoplay = true
+parameters/looping = true
+
 [node name="NewRoom" parent="." unique_id=1807292831 instance=ExtResource("2_48cpc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.004, 0.117, 0)
 cast_shadow = 2
@@ -657,11 +671,12 @@ transform = Transform3D(-19.83509, 0, -28.836943, 0, 35, 0, 28.836943, 0, -19.83
 transform = Transform3D(-1.5298986e-06, 0, 35, 0, 35, 0, -35, 0, -1.5298986e-06, 11.323753, 0.41077805, -37.59288)
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=504096857]
-transform = Transform3D(1, 0, 0, 0, 0.97579837, -0.21867232, 0, 0.21867232, 0.97579837, -2.471756, 65.89862, -1354.6923)
+transform = Transform3D(1, 0, 0, 0, 0.97579837, -0.21867232, 0, 0.21867232, 0.97579837, -2.471756, 276.92416, -1354.6923)
+light_color = Color(0.77254903, 0.7294118, 0.6, 1)
 light_indirect_energy = 3.196
 light_volumetric_fog_energy = 2.255
-omni_range = 1205.4
-omni_attenuation = -0.588
+omni_range = 1330.869
+omni_attenuation = -0.35
 
 [node name="Sketchfab_Scene" parent="." unique_id=1161000016 instance=ExtResource("40_clwvg")]
 transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -18.423018, -4.7342987, 45.645607)

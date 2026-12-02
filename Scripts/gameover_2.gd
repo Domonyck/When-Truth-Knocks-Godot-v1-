@@ -29,7 +29,7 @@ extends Node2D
 @onready var jumpscare_vhs: ColorRect = $jumpscare/ColorRect
 @onready var glitch: CanvasLayer = $Glitch
 @onready var glitch_effect: ColorRect = $Glitch/ColorRect
-
+@onready var radio: AudioStreamPlayer = $FreesoundCommunityRadio35252
 var _fade_rect: ColorRect
 var _black_screen_layer: CanvasLayer
 var _black_screen: ColorRect
@@ -146,6 +146,7 @@ func _on_video_finished() -> void:
 	vhs_2.visible = true
 
 	# --- Second pass: newspaper fades in again, then the real ending ---
+	radio.play()
 	you.visible = false
 	await _show_newspaper()
 	await _wait(you_delay)
@@ -203,6 +204,7 @@ func _lock_buttons() -> void:
 
 # Same reset the pause menu's Quit does
 func _reset_everything() -> void:
+	radio.queue_free()
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	Engine.set_meta("menu_paused", false)

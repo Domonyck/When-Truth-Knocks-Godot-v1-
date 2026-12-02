@@ -76,6 +76,7 @@ func _run_ending() -> void:
 
 # ---------------- BLACK "A WEEK LATER" SCREEN FROM THE MAIN ROOM ----------------
 func _fade_out_carried_overlay() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), false)
 	var overlay := get_tree().get_first_node_in_group("ending_fade_overlay")
 	if overlay == null:
 		return

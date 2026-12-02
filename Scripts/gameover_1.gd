@@ -22,7 +22,7 @@ extends Node2D
 @onready var failed: TextureRect = $failed
 @onready var restart_button: Button = $restart
 @onready var quit_button: Button = $quit
-
+@onready var radio: AudioStreamPlayer = $FreesoundCommunityRadio35252
 var _fade_rect: ColorRect
 var _sequence_started := false
 
@@ -94,7 +94,7 @@ func _on_video_finished() -> void:
 	splatter_1.visible = false
 	splatter_2.visible = false
 	splatter_3.visible = false
-
+	radio.play()
 	newspaper.modulate.a = 0.0
 	newspaper.visible = true
 	await _fade_alpha(newspaper, 1.0, newspaper_fade_time)
@@ -149,6 +149,7 @@ func _lock_buttons() -> void:
 
 # Same reset the pause menu's Quit does
 func _reset_everything() -> void:
+	radio.queue_free()
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	Engine.set_meta("menu_paused", false)

@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://o8gaak37gfpw" path="res://assets/splatter1.png" id="9_uipyt"]
 [ext_resource type="Texture2D" uid="uid://sqqcyqdpb6n2" path="res://assets/splatter2.png" id="10_8f474"]
 [ext_resource type="Texture2D" uid="uid://lm8g4guwd11f" path="res://assets/splatter3.png" id="11_eeebv"]
-[ext_resource type="AudioStream" uid="uid://xe85jdf7b8mb" path="res://assets/Sounds/freesound_community-am-band-static-6036.mp3" id="12_8f474"]
+[ext_resource type="AudioStream" uid="uid://c6a7qnntlkdgl" path="res://assets/Sounds/freesound_community-radio-35252.mp3" id="13_eeebv"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1vivr"]
 shader = ExtResource("1_rgeop")
@@ -197,5 +197,5 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("11_eeebv")
 
-[node name="FreesoundCommunityAmBandStatic6036" type="AudioStreamPlayer" parent="." unique_id=230349280]
-stream = ExtResource("12_8f474")
+[node name="FreesoundCommunityRadio35252" type="AudioStreamPlayer" parent="." unique_id=331920401]
+stream = ExtResource("13_eeebv")
