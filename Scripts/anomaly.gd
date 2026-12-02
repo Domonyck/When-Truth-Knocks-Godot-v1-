@@ -21,7 +21,7 @@ signal lives_exhausted
 # ------------------------------------------------------------------
 # HIDDEN LIVES / "SECURE THE ROOM" CHALLENGE
 # ------------------------------------------------------------------
-const MAX_LIVES: int = 1
+const MAX_LIVES: int = 4
 
 # Optional: scene to load when the lives run out (e.g. "res://GameOver.tscn").
 # Leave empty to only emit the lives_exhausted signal.
@@ -196,7 +196,7 @@ func _schedule_next_event() -> void:
 	var max_delay: float
 
 	if total_minutes < 3.0:
-		min_delay = 1.0
+		min_delay = 45.0
 		max_delay = 55.0
 	elif total_minutes < 6.0:
 		min_delay = 35.0

@@ -357,11 +357,18 @@ fog_depth_end = 15.0
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.0001
 volumetric_fog_gi_inject = 0.65
+volumetric_fog_length = 1024.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_obrei"]
 shader = ExtResource("42_48cpc")
 shader_parameter/blur_radius = 3.0
 shader_parameter/dim_amount = 0.28
+
+[sub_resource type="FogMaterial" id="FogMaterial_1vivr"]
+albedo = Color(0.54599047, 0.5023468, 0.3716759, 1)
+emission = Color(0.2705306, 0.31726688, 0.36676064, 1)
+height_falloff = 0.13777255
+edge_fade = 2.0392964
 
 [node name="Node3D" type="Node3D" unique_id=445881080]
 script = ExtResource("1_g4l4q")
@@ -647,6 +654,7 @@ transform = Transform3D(-1.7484556e-08, 0, -0.4, 0, 0.4, 0, 0.4, 0, -1.7484556e-
 
 [node name="OmniLight3D" type="OmniLight3D" parent="OtherAssets/street" unique_id=866957091]
 transform = Transform3D(2.5, 0, -2.1316282e-14, 0, 2.5, 0, 2.1316282e-14, 0, 2.5, 269.06445, 387.11102, 812.4607)
+visible = false
 omni_range = 52.38959
 
 [node name="plant" parent="OtherAssets" unique_id=526922894 instance=ExtResource("42_fj6p6")]
@@ -672,7 +680,7 @@ transform = Transform3D(-1.5298986e-06, 0, 35, 0, 35, 0, -35, 0, -1.5298986e-06,
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=504096857]
 transform = Transform3D(1, 0, 0, 0, 0.97579837, -0.21867232, 0, 0.21867232, 0.97579837, -2.471756, 276.92416, -1354.6923)
-light_color = Color(0.77254903, 0.7294118, 0.6, 1)
+light_color = Color(0.85978836, 0.57240933, 0.30153185, 1)
 light_indirect_energy = 3.196
 light_volumetric_fog_energy = 2.255
 omni_range = 1330.869
@@ -754,5 +762,33 @@ texture = ExtResource("43_48cpc")
 
 [node name="XpmonsterTurningPageInABook419580" type="AudioStreamPlayer" parent="." unique_id=1922803639]
 stream = ExtResource("45_48cpc")
+
+[node name="FogVolume" type="FogVolume" parent="." unique_id=949359138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.17514, 141.41394, -1029.9645)
+size = Vector3(565.2, 499.19, 251.01)
+material = SubResource("FogMaterial_1vivr")
+
+[node name="FogVolume2" type="FogVolume" parent="." unique_id=948000048]
+transform = Transform3D(0.049679164, 0, 0.99876523, 0, 1, 0, -0.99876523, 0, 0.049679164, -612.1844, 141.41394, -120.046936)
+size = Vector3(1578.702, 499.19, 251.01)
+material = SubResource("FogMaterial_1vivr")
+
+[node name="OmniLight3D2" type="OmniLight3D" parent="." unique_id=1726007736]
+transform = Transform3D(1, 0, 0, 0, 0.97579837, -0.21867232, 0, 0.21867232, 0.97579837, -954.5857, -20.351227, -89.16492)
+light_color = Color(0.85978836, 0.57240933, 0.30153185, 1)
+light_indirect_energy = 3.196
+light_volumetric_fog_energy = 2.255
+omni_range = 889.014
+omni_attenuation = -0.35
+
+[node name="FogVolume3" type="FogVolume" parent="." unique_id=1271457660]
+transform = Transform3D(0.049679164, 0, 0.99876523, 0, 1, 0, -0.99876523, 0, 0.049679164, -380.00882, -45.304787, -120.682755)
+size = Vector3(1578.702, 16.663532, 225.41309)
+material = SubResource("FogMaterial_1vivr")
+
+[node name="FogVolume4" type="FogVolume" parent="." unique_id=1721179644]
+transform = Transform3D(0.049679164, 0, 0.99876523, 0, 1, 0, -0.99876523, 0, 0.049679164, -390.09042, -1.2991982, 82.0009)
+size = Vector3(429.7431, 104.674706, 225.41309)
+material = SubResource("FogMaterial_1vivr")
 
 [connection signal="input_event" from="StaticBody3D" to="StaticBody3D" method="_on_input_event"]
