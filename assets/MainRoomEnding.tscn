@@ -787,8 +787,8 @@ size = Vector3(1578.702, 16.663532, 225.41309)
 material = SubResource("FogMaterial_1vivr")
 
 [node name="FogVolume4" type="FogVolume" parent="." unique_id=1721179644]
-transform = Transform3D(0.049679164, 0, 0.99876523, 0, 1, 0, -0.99876523, 0, 0.049679164, -390.09042, -1.2991982, 82.0009)
-size = Vector3(429.7431, 104.674706, 225.41309)
+transform = Transform3D(0.049679164, 0, 0.99876523, 0, 1, 0, -0.99876523, 0, 0.049679164, -389.8144, -1.2991982, 76.45158)
+size = Vector3(440.85547, 104.674706, 225.41309)
 material = SubResource("FogMaterial_1vivr")
 
 [connection signal="input_event" from="StaticBody3D" to="StaticBody3D" method="_on_input_event"]

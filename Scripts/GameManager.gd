@@ -124,10 +124,10 @@ var case_solved_monologue: Array[String] = [
 	"No time to celebrate, though. People who profit from this won't take kindly to whoever exposed them. I should keep a low profile for now. Stay quiet. Stay careful.",
 ]
 var case_solved_news: Array[String] = [
-	"[outline_size=1][color=black][b]News Anchor:[/b] Breaking news this hour. The parents of Maya Reyes have been sentenced to imprisonment for exploiting their own daughter.[/color][/outline]",
-	"[outline_size=1][color=black][b]News Anchor:[/b] Authorities say the couple, pushed to the edge by extreme poverty, used their child to make ends meet.[/color][/outline]",
-	"[outline_size=1][color=black][b]News Anchor:[/b] Investigators now believe this was no isolated case. A massive syndicate has been manipulating struggling families into using their own children for exploitation, and the families' desperation was the weapon.[/color][/outline]",
-	"[outline_size=1][color=black][b]News Anchor:[/b] Maya Reyes herself has still not been found. But thanks to the newly surfaced information, the trafficking of children, and the case of Maya Reyes, will be brought to light once more.[/color][/outline]",
+	"[outline_size=1][color=black][b]News Anchor:[/b] Breaking news this hour. The parents of Maya Reyes have been sentenced to imprisonment for exploiting their own daughter.[/color][/outline_size]",
+	"[outline_size=1][color=black][b]News Anchor:[/b] Authorities say the couple, pushed to the edge by extreme poverty, used their child to make ends meet.[/color][/outline_size]",
+	"[outline_size=1][color=black][b]News Anchor:[/b] Investigators now believe this was no isolated case. A massive syndicate has been manipulating struggling families into using their own children for exploitation, and the families' desperation was the weapon.[/color][/outline_size]",
+	"[outline_size=1][color=black][b]News Anchor:[/b] Maya Reyes herself has still not been found. But thanks to the newly surfaced information, the trafficking of children, and the case of Maya Reyes, will be brought to light once more.[/color][/outline_size]",
 ]
 
 # --- 6 AM ENDING ---
