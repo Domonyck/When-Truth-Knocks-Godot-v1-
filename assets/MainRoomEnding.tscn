@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://nfs5oedb3rdu" path="res://assets/folded_newspaper.glb" id="23_clwvg"]
 [ext_resource type="AudioStream" uid="uid://bx7mmnxmhi3f6" path="res://assets/Sounds/freesound_community-tear-paper-103161.mp3" id="23_vmwqr"]
 [ext_resource type="PackedScene" uid="uid://brkihj1golhjg" path="res://assets/ClosedBlinds.glb" id="24_bsk0u"]
+[ext_resource type="Script" uid="uid://c4f28qpimscok" path="res://Scripts/doorending.gd" id="24_clwvg"]
 [ext_resource type="PackedScene" uid="uid://ige4w8vl76eq" path="res://assets/OpenBlinds.glb" id="25_0oxru"]
 [ext_resource type="PackedScene" uid="uid://crjw6d4u1q1tc" path="res://assets/oldRoom.glb" id="26_vffuo"]
 [ext_resource type="PackedScene" uid="uid://ds8qhbocxa2ii" path="res://assets/door.glb" id="27_aqh6x"]
@@ -29,6 +30,7 @@
 [ext_resource type="Script" uid="uid://caoc3hw73cx53" path="res://Scripts/camera_3d.gd" id="32_mhml0"]
 [ext_resource type="AudioStream" uid="uid://buhhxfgf1td87" path="res://assets/Sounds/door lock.mp3" id="33_13iv0"]
 [ext_resource type="AudioStream" uid="uid://dgexixj4njd2q" path="res://assets/Sounds/door unlock.mp3" id="34_2qt05"]
+[ext_resource type="Script" uid="uid://cwb5ujafyy4yn" path="res://Scripts/newsinteract.gd" id="34_v2n33"]
 [ext_resource type="Shader" uid="uid://c6qhkhar3xobg" path="res://Scripts/edge_detection.gdshader" id="35_f4n8u"]
 [ext_resource type="Shader" uid="uid://csl0dj0kglv7v" path="res://overlay.gdshader" id="36_tqqiv"]
 [ext_resource type="Shader" uid="uid://dyc8oegt1unci" path="res://Scripts/new.gdshader" id="37_8dklc"]
@@ -36,9 +38,13 @@
 [ext_resource type="AudioStream" uid="uid://dmclih6ji0teb" path="res://assets/Sounds/freesound_community-tuning-radio-7150.mp3" id="39_0whft"]
 [ext_resource type="PackedScene" uid="uid://dndcerk53c3mh" path="res://assets/coffee_mug_school_project.glb" id="40_clwvg"]
 [ext_resource type="PackedScene" uid="uid://n4js8nvhuj4j" path="res://assets/street.glb" id="41_sm0qb"]
+[ext_resource type="Shader" uid="uid://l334tu3lt2jj" path="res://Scripts/MayaPosterBlur.gdshader" id="42_48cpc"]
 [ext_resource type="PackedScene" uid="uid://cqmn18xn636es" path="res://assets/potted_plant_mediterranean_med_leaf_low_poly.glb" id="42_fj6p6"]
+[ext_resource type="Texture2D" uid="uid://blrhwfajwcuhr" path="res://assets/newspaper1.png" id="42_yhod2"]
 [ext_resource type="PackedScene" uid="uid://cyqja83grytb8" path="res://assets/drawers.glb" id="43_5ggpf"]
+[ext_resource type="Texture2D" uid="uid://ciruxuk35ptr5" path="res://assets/newspaper2.png" id="43_48cpc"]
 [ext_resource type="PackedScene" uid="uid://cicypmtndshsm" path="res://assets/persian_carpet.glb" id="44_lmplg"]
+[ext_resource type="AudioStream" uid="uid://c302f3x4hfqhy" path="res://assets/Sounds/xpmonster-turning-page-in-a-book-419580.mp3" id="45_48cpc"]
 
 [sub_resource type="GDScript" id="GDScript_oa67f"]
 
@@ -322,6 +328,9 @@ shader_parameter/use_lens_distortion = true
 shader_parameter/overlay_color = Color(1, 1, 1, 10)
 shader_parameter/lens_distortion_strength = 0.0
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_1vivr"]
+size = Vector3(0.3873291, 0.049816407, 0.22644043)
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rgqmm"]
 sky_top_color = Color(0.0011252849, 0.12802976, 0.30780676, 1)
 sky_horizon_color = Color(0.003070068, 0.10436324, 0.25312415, 1)
@@ -346,6 +355,11 @@ fog_depth_end = 15.0
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.0001
 volumetric_fog_gi_inject = 0.65
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_obrei"]
+shader = ExtResource("42_48cpc")
+shader_parameter/blur_radius = 3.0
+shader_parameter/dim_amount = 0.28
 
 [node name="Node3D" type="Node3D" unique_id=445881080]
 script = ExtResource("1_g4l4q")
@@ -516,9 +530,6 @@ spot_attenuation = -0.32
 spot_angle = 12.27
 spot_angle_attenuation = 1.3195076
 
-[node name="Sketchfab_Scene" parent="StaticBody3D" unique_id=476233743 instance=ExtResource("23_clwvg")]
-transform = Transform3D(1.1034651, 0, -1.4097363, 0, 1.3619999, 0, 1.7596287, 0, 0.88404745, -0.17939556, 0.30739212, 3.2442088)
-
 [node name="oldRoom" parent="." unique_id=910289880 instance=ExtResource("26_vffuo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0040893555, 0.11688995, -0.012580872)
 visible = false
@@ -526,7 +537,12 @@ visible = false
 [node name="door" parent="." unique_id=1467710002 instance=ExtResource("27_aqh6x")]
 transform = Transform3D(-9.438777e-09, 0, 0.62468654, 0, 0.47113836, 0, -0.21593405, 0, -2.7305916e-08, 9.17397, 50.464397, -96.50599)
 
-[node name="Area3D" type="Area3D" parent="door" unique_id=2068949692]
+[node name="Area3D" type="Area3D" parent="door" unique_id=2068949692 node_paths=PackedStringArray("go_out_button", "go_back_button", "close_door_button", "ending_marker")]
+script = ExtResource("24_clwvg")
+go_out_button = NodePath("../../CanvasLayer/go_out_button")
+go_back_button = NodePath("../../CanvasLayer/go_back_button")
+close_door_button = NodePath("../../CanvasLayer/close_door_button")
+ending_marker = NodePath("Marker3D")
 
 [node name="GeneratorOff" type="AudioStreamPlayer" parent="door/Area3D" unique_id=1946970462]
 stream = ExtResource("29_wmg34")
@@ -540,6 +556,9 @@ stream = ExtResource("30_dhjlv")
 
 [node name="KnockingOnDoor46237" type="AudioStreamPlayer" parent="door/Area3D" unique_id=2054990622]
 stream = ExtResource("31_lnkwd")
+
+[node name="Marker3D" type="Marker3D" parent="door/Area3D" unique_id=1569176850]
+transform = Transform3D(1, 0, -2.842171e-14, 0, 0.99999976, 0, -1.7763568e-15, 0, 1, 149.80026, 0, 1.9073486e-06)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="door" unique_id=521725705]
 libraries/ = SubResource("AnimationLibrary_g6epy")
@@ -583,6 +602,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="newspaper" parent="." unique_id=476233743 instance=ExtResource("23_clwvg")]
+transform = Transform3D(40.47146, 0, 20.333094, 0, 47.669994, 0, -25.379698, 0, 32.423935, 7.2763443, 32.758724, 41.361588)
+
+[node name="Area3D" type="Area3D" parent="newspaper" unique_id=258216396]
+script = ExtResource("34_v2n33")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="newspaper/Area3D" unique_id=672370884]
+transform = Transform3D(0.99999917, 0, 0, 0, 1, 0, 1.66893e-06, 0, 1, 0.016907036, -0.00076818466, -0.018005192)
+shape = SubResource("BoxShape3D_1vivr")
 
 [node name="bilboard" parent="." unique_id=329497649 instance=ExtResource("38_w38h4")]
 transform = Transform3D(-4.1525826e-05, 0, -950.0001, -5.750918e-06, 950.0001, 2.5138062e-13, 950.0001, 5.750918e-06, -4.1525826e-05, 182.4318, -107.43678, -60.308662)
@@ -639,5 +668,76 @@ transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -18.423018, -4.73429
 
 [node name="FreesoundCommunityTuningRadio7150" type="AudioStreamPlayer" parent="." unique_id=1763388281]
 stream = ExtResource("39_0whft")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2103700353]
+
+[node name="go_out_button" type="Button" parent="CanvasLayer" unique_id=1263562428]
+offset_left = 801.0
+offset_top = 502.0
+offset_right = 1025.0
+offset_bottom = 555.0
+scale = Vector2(1.7180095, 1.4800049)
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
+text = "Go Out"
+flat = true
+
+[node name="go_back_button" type="Button" parent="CanvasLayer" unique_id=131501310]
+offset_left = 811.0
+offset_top = 567.00006
+offset_right = 1036.0
+offset_bottom = 617.00006
+scale = Vector2(1.6, 1.3600024)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
+text = "Go Back"
+flat = true
+
+[node name="close_door_button" type="Button" parent="CanvasLayer" unique_id=84689782]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -145.0
+offset_top = -6.0
+offset_right = 82.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.6, 1.36)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "Close the Door?"
+flat = true
+icon_alignment = 1
+
+[node name="news" type="CanvasLayer" parent="." unique_id=823883929]
+
+[node name="BackgroundBlur" type="ColorRect" parent="news" unique_id=632285390]
+material = SubResource("ShaderMaterial_obrei")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="news1" type="TextureRect" parent="news" unique_id=530765918]
+visible = false
+offset_right = 1294.0
+offset_bottom = 2000.0
+texture = ExtResource("42_yhod2")
+
+[node name="news2" type="TextureRect" parent="news" unique_id=94112054]
+visible = false
+offset_right = 1294.0
+offset_bottom = 2000.0
+texture = ExtResource("43_48cpc")
+
+[node name="XpmonsterTurningPageInABook419580" type="AudioStreamPlayer" parent="." unique_id=1922803639]
+stream = ExtResource("45_48cpc")
 
 [connection signal="input_event" from="StaticBody3D" to="StaticBody3D" method="_on_input_event"]

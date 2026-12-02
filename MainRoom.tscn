@@ -82,6 +82,7 @@
 [ext_resource type="Shader" uid="uid://dq0k2o7gdyfuw" path="res://Scripts/jumpscare.gdshader" id="71_errsv"]
 [ext_resource type="Texture2D" uid="uid://cjmegksjvxx44" path="res://assets/missing.png" id="75_vthu4"]
 [ext_resource type="Shader" uid="uid://l334tu3lt2jj" path="res://Scripts/MayaPosterBlur.gdshader" id="76_ha37m"]
+[ext_resource type="FontFile" uid="uid://1qviefdhvfht" path="res://WindowsDesktop/JMH Typewriter.otf" id="76_vyryn"]
 [ext_resource type="AudioStream" uid="uid://ddhqmx56pbuoh" path="res://assets/Sounds/universfield-door-knock-291150.mp3" id="77_um5f3"]
 [ext_resource type="AudioStream" uid="uid://0wjy08txe545" path="res://assets/Sounds/universfield-fast-knocking-on-door-352704.mp3" id="78_1syxo"]
 [ext_resource type="AudioStream" uid="uid://bign4bijwgwxp" path="res://assets/Sounds/universfield-banging-on-door-192163 (mp3cut.net).mp3" id="79_4ntlq"]
@@ -89,6 +90,7 @@
 [ext_resource type="AudioStream" uid="uid://wnwj8a1f685h" path="res://assets/freesound_community-alarm-clock-90867.mp3" id="81_vyryn"]
 [ext_resource type="AudioStream" uid="uid://mh2jpp2hur3t" path="res://assets/Sounds/ribhavagrawal-heavy-breathing-sound-effect-type-02-294195.mp3" id="82_1syxo"]
 [ext_resource type="AudioStream" uid="uid://csq2skvmqoctk" path="res://assets/Sounds/yarzur_ofc-sfx19-crash-338379.mp3" id="83_4ntlq"]
+[ext_resource type="AudioStream" uid="uid://xe85jdf7b8mb" path="res://assets/Sounds/freesound_community-am-band-static-6036.mp3" id="84_1rpej"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_7bb4q"]
 
@@ -1112,6 +1114,8 @@ Decline = NodePath("../DialogueUI/Control/Decline")
 characters_parent = NodePath("../SubViewportContainer/Characters")
 wanted_poster_texture = ExtResource("75_vthu4")
 clock_label = NodePath("../ClockUI/TimeLabel")
+ending_scene_path = "uid://cvhvvnoama37v"
+week_later_font = ExtResource("76_vyryn")
 
 [node name="PosterFocusLayer" type="CanvasLayer" parent="GameManager" unique_id=443350055]
 
@@ -1162,6 +1166,10 @@ volume_db = 9.521
 stream = ExtResource("83_4ntlq")
 volume_db = 24.0
 pitch_scale = 0.36
+
+[node name="news_report" type="AudioStreamPlayer" parent="GameManager" unique_id=1389464483]
+stream = ExtResource("84_1rpej")
+volume_db = 15.134
 
 [node name="WrongDecision" type="AudioStreamPlayer" parent="." unique_id=2014381312]
 stream = ExtResource("60_p7kvt")

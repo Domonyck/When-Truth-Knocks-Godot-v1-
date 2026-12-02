@@ -24,7 +24,7 @@ extends Node
 @export var characters_parent: Node3D
 @export_group("Maya Poster Focus")
 @export var wanted_poster_texture: Texture2D
-
+@onready var news_audio: AudioStreamPlayer = $news_report
 @onready var poster_focus_layer: CanvasLayer = get_node_or_null("PosterFocusLayer")
 @onready var poster_blur_rect: ColorRect = get_node_or_null("PosterFocusLayer/BackgroundBlur")
 @onready var wanted_poster_rect: TextureRect = get_node_or_null("PosterFocusLayer/WantedPoster")
@@ -102,6 +102,33 @@ var _monologue_unlock_camera: bool = true
 var _box_fade_tween: Tween = null
 # True while the game-over sequence runs: freezes clock / witness spawning / jumpscares.
 var gameover_sequence_active: bool = false
+
+# --- CASE SOLVED ENDING (main room -> white news screen -> "A week later" -> MainRoomEnding) ---
+@export_group("Case Solved Ending")
+## When the last true testimony is accepted (StoryData.TRUE_TESTIMONY_CAP reached) the ending starts by itself.
+## Turn this off if you would rather call start_case_solved_ending() from your own trigger.
+@export var trigger_ending_on_true_cap: bool = true
+@export_file("*.tscn") var ending_scene_path: String = "res://MainRoomEnding.tscn"
+@export var week_later_text: String = "A week later"
+@export var week_later_font: Font
+var case_solved_active: bool = false
+var _ending_overlay: CanvasLayer = null
+var _ending_rect: ColorRect = null
+var _ending_label: Label = null
+var case_solved_monologue: Array[String] = [
+	"[b]I did it![/b] I actually did it... The truth is out. It's finally over.",
+	"Ha... haha... I can breathe again. All those lies, half-truths and dead ends, and the last piece just fell into place.",
+	"But when I look back at everything this case dragged into the light, there's no real joy in it. Poverty cornered those people. Hunger and desperation turned ordinary families into something unrecognizable.",
+	"And Maya... sixteen years old, and her whole life was misery. A girl who should've been in school, at the dinner table, dreaming up a future. Instead, the people who should have protected her used her to survive.",
+	"Life can be so cruel to the ones with the least. And nobody was ever looking out for her.",
+	"No time to celebrate, though. People who profit from this won't take kindly to whoever exposed them. I should keep a low profile for now. Stay quiet. Stay careful.",
+]
+var case_solved_news: Array[String] = [
+	"[color=black][b]News Anchor:[/b] Breaking news this hour. The parents of Maya Reyes have been sentenced to imprisonment for exploiting their own daughter.[/color]",
+	"[color=black][b]News Anchor:[/b] Authorities say the couple, pushed to the edge by extreme poverty, used their child to make ends meet.[/color]",
+	"[color=black][b]News Anchor:[/b] Investigators now believe this was no isolated case. A massive syndicate has been manipulating struggling families into using their own children for exploitation, and the families' desperation was the weapon.[/color]",
+	"[color=black][b]News Anchor:[/b] Maya Reyes herself has still not been found. But thanks to the newly surfaced information, the trafficking of children, and the case of Maya Reyes, will be brought to light once more.[/color]",
+]
 
 # --- 6 AM ENDING ---
 const SIX_AM_SCENE: String = "res://gameover1.tscn"
@@ -311,6 +338,117 @@ func _on_6_am_reached() -> void:
 	if clock_label:
 		clock_label.text = "6:00 AM"
 	_play_six_am_sequence()
+
+# ---------------- CASE SOLVED ENDING ----------------
+# monologue (camera locked on WitnessTarget) -> fade to white -> news dialogue -> white to black
+# -> "A week later" -> MainRoomEnding.tscn (the black overlay survives the scene change and fades out there)
+func _ending_cancelled(my_run: int) -> bool:
+	return my_run != _run_id or not is_inside_tree() or not case_solved_active
+
+func start_case_solved_ending() -> void:
+	if case_solved_active or gameover_sequence_active:
+		return
+	if dominic.is_game_over():
+		return
+	case_solved_active = true
+	var my_run := _run_id
+
+	# Let the witness that was just accepted finish leaving through the door
+	var waited := 0.0
+	while (witness_exiting or active_witness != null) and waited < 6.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if _ending_cancelled(my_run): return
+
+	begin_gameover_sequence()              # freezes clock / witnesses / jumpscares, locks door + PC + board
+	dominic.begin_external_sequence()      # freezes anomalies
+	_clear_witness_for_ending()
+	hide_time()
+	await dominic.exit_overlays_for_cutscene()
+	if _ending_cancelled(my_run): return
+	set_interactions_locked(true, true)
+	await _seq_wait(0.6)
+	if _ending_cancelled(my_run): return
+
+	# 1) Joy, relief, reflection, "keep a low profile" (camera stays locked on the marker)
+	await play_monologue(case_solved_monologue, false)
+	if _ending_cancelled(my_run): return
+	await _seq_wait(0.4)
+
+	# 2) Fade to white, then the news plays in the same dialogue box
+	_create_ending_overlay()
+	if dialogue_ui:
+		dialogue_ui.layer = _ending_overlay.layer + 1   # box must sit above the white screen
+	var to_white := create_tween()
+	to_white.tween_property(_ending_rect, "color:a", 1.0, 2.0)
+	await to_white.finished
+	if _ending_cancelled(my_run):
+		if news_audio and news_audio.playing:
+			news_audio.stop()
+		return
+	if news_audio and news_audio.stream:
+		news_audio.play()
+	await _seq_wait(0.8)
+	if _ending_cancelled(my_run):
+		if news_audio and news_audio.playing:
+			news_audio.stop()
+		return
+	await play_monologue(case_solved_news, false)
+	if _ending_cancelled(my_run):
+		if news_audio and news_audio.playing:
+			news_audio.stop()
+		return
+	await _seq_wait(0.6)
+
+	# 3) White is replaced by black with the "A week later" card
+	if news_audio and news_audio.playing:
+		news_audio.stop()
+	_ending_rect.color = Color.BLACK
+	var card := create_tween()
+	card.tween_property(_ending_label, "modulate:a", 1.0, 1.5)
+	await card.finished
+	if _ending_cancelled(my_run): return
+	await _seq_wait(2.5)
+	if _ending_cancelled(my_run): return
+
+	# 4) Hand the black screen to the ending scene, which fades it out
+	_ending_overlay.add_to_group("ending_fade_overlay")
+	get_tree().change_scene_to_file(ending_scene_path)
+
+func _create_ending_overlay() -> void:
+	_free_ending_overlay()
+	_ending_overlay = CanvasLayer.new()
+	_ending_overlay.layer = 100
+	_ending_overlay.name = "EndingFadeOverlay"
+
+	_ending_rect = ColorRect.new()
+	_ending_rect.color = Color(1, 1, 1, 0)
+	_ending_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ending_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	_ending_overlay.add_child(_ending_rect)
+
+	_ending_label = Label.new()
+	_ending_label.text = week_later_text
+	_ending_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ending_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ending_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if week_later_font:
+		_ending_label.add_theme_font_override("font", week_later_font)
+	_ending_label.add_theme_font_size_override("font_size", 72)
+	_ending_label.add_theme_color_override("font_color", Color.WHITE)
+	_ending_label.modulate.a = 0.0
+	_ending_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ending_rect.add_child(_ending_label)
+
+	# On the root so it survives change_scene_to_file()
+	get_tree().root.add_child(_ending_overlay)
+
+func _free_ending_overlay() -> void:
+	if is_instance_valid(_ending_overlay):
+		_ending_overlay.queue_free()
+	_ending_overlay = null
+	_ending_rect = null
+	_ending_label = null
 
 # ---------------- 6 AM ENDING ----------------
 # alarm -> monologue -> knock 1 -> monologue -> knock 2 -> monologue -> knock 3 + knock 4 x3
@@ -837,6 +975,7 @@ func _on_close_button_pressed() -> void:
 		)
 
 func _on_accept_pressed() -> void:
+	var case_solved := false
 	if current_testimony:
 		if current_testimony.is_true:
 			var unlocked_case = StoryData.accept_true_testimony(active_witness_id)
@@ -844,10 +983,13 @@ func _on_accept_pressed() -> void:
 				Notify.show_message("Something has been unlocked.")
 				
 			next_witness_timer = witness_interval
+			case_solved = trigger_ending_on_true_cap and StoryData.get_true_accepted_count() >= StoryData.TRUE_TESTIMONY_CAP
 		else:
 			_apply_wrong_decision()
 	current_testimony = null
 	_on_close_button_pressed()
+	if case_solved:
+		start_case_solved_ending()
 
 func _on_decline_pressed() -> void:
 	if current_testimony and current_testimony.is_true:
@@ -871,7 +1013,7 @@ func show_time() -> void:
 
 func is_witness_busy() -> bool:
 	var door_has_visitor: bool = door != null and door.has_visitor
-	return in_intro or gameover_sequence_active or monologue_open or active_witness != null or waiting_for_door or witness_exiting or door_has_visitor
+	return in_intro or gameover_sequence_active or case_solved_active or monologue_open or active_witness != null or waiting_for_door or witness_exiting or door_has_visitor
 
 func _is_anomaly_active() -> bool:
 	var a = get_tree().get_first_node_in_group("anomaly_manager")
@@ -895,6 +1037,8 @@ func reset_state() -> void:
 
 	# Cancel a game-over monologue / sequence if a reset happens mid-way
 	gameover_sequence_active = false
+	case_solved_active = false
+	_free_ending_overlay()
 	set_interactions_locked(false)
 	for snd in [alarm_sound, knock_1, knock_2, knock_3, knock_4, heavy_breathing, static_noise]:
 		if snd and snd.playing:
@@ -958,7 +1102,9 @@ func reset_state() -> void:
 		dialogue_ui.visible = false
 	if Accept: Accept.visible = false
 	if Decline: Decline.visible = false
-
+	for snd in [alarm_sound, knock_1, knock_2, knock_3, knock_4, heavy_breathing, static_noise, news_audio]:
+		if snd and snd.playing:
+			snd.stop()
 # ---------------- JUMPSCARE ----------------
 func _update_jumpscare_roll(delta: float) -> void:
 	if jumpscare_pending or jumpscare_playing:
@@ -1040,3 +1186,51 @@ func _end_jumpscare() -> void:
 		jumpscare.visible = false
 	if jumpscare_audio:
 		jumpscare_audio.stop()
+
+# ---------------- TEST / DEBUG TRIGGER ----------------
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_EQUAL:
+		get_viewport().set_input_as_handled()
+		test_case_solved_ending()
+
+func test_case_solved_ending() -> void:
+	if case_solved_active or gameover_sequence_active:
+		return
+
+	# Clear active intro/monologue/conversation/poster states so the ending starts cleanly
+	in_intro = false
+	intro_dialogue_open = false
+	poster_pause_active = false
+	in_conversation = false
+	current_testimony = null
+	if monologue_open:
+		monologue_open = false
+		monologue_finished.emit()
+
+	if _active_type_tween and _active_type_tween.is_valid():
+		_active_type_tween.kill()
+	_active_type_tween = null
+
+	_hide_wanted_poster_focus()
+	if name_label:
+		name_label.visible = false
+	if Accept:
+		Accept.visible = false
+	if Decline:
+		Decline.visible = false
+
+	# Ensure true-testimony cap state reflects a solved case if inspected before/during the ending
+	if StoryData and StoryData.has_method("get_true_accepted_count") and "TRUE_TESTIMONY_CAP" in StoryData:
+		while StoryData.get_true_accepted_count() < StoryData.TRUE_TESTIMONY_CAP:
+			var added := false
+			if "witnesses" in StoryData and "accepted_witnesses" in StoryData and StoryData.has_method("accept_true_testimony"):
+				for wid in StoryData.witnesses.keys():
+					if wid not in StoryData.accepted_witnesses:
+						StoryData.accept_true_testimony(wid)
+						added = true
+						break
+			if not added:
+				break
+
+	print("[DEBUG] Key '=' pressed -> marking case solved and starting case solved ending.")
+	start_case_solved_ending()
