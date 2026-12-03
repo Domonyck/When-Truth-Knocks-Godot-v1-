@@ -853,6 +853,7 @@ stream = ExtResource("27_heanb")
 
 [node name="KnockingOnDoor46237" type="AudioStreamPlayer" parent="SubViewportContainer/SubViewport/door/Area3D" unique_id=1669240618]
 stream = ExtResource("31_m8q3t")
+volume_db = 8.789
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="SubViewportContainer/SubViewport/door" unique_id=942226544]
 libraries/ = SubResource("AnimationLibrary_garkl")
