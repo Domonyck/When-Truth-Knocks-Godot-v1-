@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://d1wad0t22blxd" path="res://Scripts/main_room_ending.gd" id="1_g4l4q"]
 [ext_resource type="PackedScene" uid="uid://btgir8ari1brq" path="res://assets/NewRoom.glb" id="2_48cpc"]
 [ext_resource type="AudioStream" uid="uid://bxo3thfnoij25" path="res://assets/Sounds/andriig-sleep-sleep-music-576447.mp3" id="2_obrei"]
+[ext_resource type="FontFile" uid="uid://1qviefdhvfht" path="res://WindowsDesktop/JMH Typewriter.otf" id="2_vdxyd"]
 [ext_resource type="AudioStream" uid="uid://coops8upx6p4a" path="res://assets/Sounds/freesound_community-morning-small-town-birds-doves-robins-crows-chickadees-golden-190823-18937.mp3" id="3_elrbw"]
 [ext_resource type="Texture2D" uid="uid://byd37yo4crqtv" path="res://assets/ceilingfan_Image_0.jpg" id="3_obrei"]
 [ext_resource type="Texture2D" uid="uid://b7coqh4pki84i" path="res://assets/ceilingfan_Image_1.png" id="4_elrbw"]
@@ -47,6 +48,8 @@
 [ext_resource type="Texture2D" uid="uid://ciruxuk35ptr5" path="res://assets/newspaper2.png" id="43_48cpc"]
 [ext_resource type="PackedScene" uid="uid://cicypmtndshsm" path="res://assets/persian_carpet.glb" id="44_lmplg"]
 [ext_resource type="AudioStream" uid="uid://c302f3x4hfqhy" path="res://assets/Sounds/xpmonster-turning-page-in-a-book-419580.mp3" id="45_48cpc"]
+[ext_resource type="Texture2D" uid="uid://dkv4c1lv0tq5l" path="res://assets/Ending Cutscene (5).png" id="47_5f03o"]
+[ext_resource type="AudioStream" uid="uid://byhqqa2ur8ngv" path="res://assets/Sounds/matthew_c_wright-autumn-waltz-piano-quotwaltz-of-golden-daylightquot-582801.mp3" id="48_pxp8q"]
 
 [sub_resource type="GDScript" id="GDScript_oa67f"]
 
@@ -370,8 +373,16 @@ emission = Color(0.2705306, 0.31726688, 0.36676064, 1)
 height_falloff = 0.13777255
 edge_fade = 2.0392964
 
-[node name="Node3D" type="Node3D" unique_id=445881080]
+[node name="Node3D" type="Node3D" unique_id=445881080 node_paths=PackedStringArray("lock_target")]
 script = ExtResource("1_g4l4q")
+lock_target = NodePath("door/Area3D/Marker3D")
+highlight_color = Color(0.5792748, 0.048172608, 0.050965033, 1)
+message_font = ExtResource("2_vdxyd")
+message_bold_font = ExtResource("2_vdxyd")
+credits_font = ExtResource("2_vdxyd")
+credits_bold_font = ExtResource("2_vdxyd")
+credits_font_size = 36
+final_font = ExtResource("2_vdxyd")
 
 [node name="AndriigSleepSleepMusic576447" type="AudioStreamPlayer" parent="." unique_id=995855855]
 stream = ExtResource("2_obrei")
@@ -579,7 +590,7 @@ stream = ExtResource("30_dhjlv")
 stream = ExtResource("31_lnkwd")
 
 [node name="Marker3D" type="Marker3D" parent="door/Area3D" unique_id=1569176850]
-transform = Transform3D(1, 0, -2.842171e-14, 0, 0.99999976, 0, -1.7763568e-15, 0, 1, 149.80026, 0, 1.9073486e-06)
+transform = Transform3D(1, 0, -2.1316282e-13, 0, 0.9999985, 0, -1.7763568e-15, 0, 1, 136.8104, 0, -3.5581274)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="door" unique_id=521725705]
 libraries/ = SubResource("AnimationLibrary_g6epy")
@@ -763,6 +774,10 @@ offset_right = 1294.0
 offset_bottom = 2000.0
 texture = ExtResource("43_48cpc")
 
+[node name="Title" type="TextureRect" parent="news" unique_id=101246243]
+visible = false
+texture = ExtResource("47_5f03o")
+
 [node name="XpmonsterTurningPageInABook419580" type="AudioStreamPlayer" parent="." unique_id=1922803639]
 stream = ExtResource("45_48cpc")
 
@@ -794,4 +809,9 @@ transform = Transform3D(0.049679164, 0, 0.99876523, 0, 1, 0, -0.99876523, 0, 0.0
 size = Vector3(440.85547, 104.674706, 225.41309)
 material = SubResource("FogMaterial_1vivr")
 
+[node name="MatthewCWrightAutumnWaltzPianoQuotwaltzOfGoldenDaylightquot582801" type="AudioStreamPlayer" parent="." unique_id=881139265]
+stream = ExtResource("48_pxp8q")
+volume_db = 5.821
+
 [connection signal="input_event" from="StaticBody3D" to="StaticBody3D" method="_on_input_event"]
+[connection signal="pressed" from="CanvasLayer/close_door_button" to="." method="_on_close_door_button_pressed"]

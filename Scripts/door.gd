@@ -221,7 +221,7 @@ func _input(event: InputEvent) -> void:
 	if at_breaker and not traveling and event.is_action_pressed("ui_cancel"):
 		return_from_breaker()
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_K or event.physical_keycode == KEY_K:
+		if event.keycode == KEY_PAGEUP or event.physical_keycode == KEY_PAGEUP:
 			print("DEBUG: Force-triggered knock via 'K' key!")
 			
 			# If the door is currently closed or busy, reset states safely for testing

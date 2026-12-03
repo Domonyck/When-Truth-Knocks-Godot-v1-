@@ -70,7 +70,7 @@ func _process_random_cutout(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# DEBUG: press B to force a blackout
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_PAGEDOWN:
 		force_blackout()
 
 ## force = true ignores the "witness is busy" check (used by the game-over sequence).
