@@ -376,9 +376,21 @@ edge_fade = 2.0392964
 [node name="Node3D" type="Node3D" unique_id=445881080 node_paths=PackedStringArray("lock_target")]
 script = ExtResource("1_g4l4q")
 lock_target = NodePath("door/Area3D/Marker3D")
-highlight_color = Color(0.5792748, 0.048172608, 0.050965033, 1)
+highlight_color = Color(0.73736435, 0.07443144, 0.078383155, 1)
 message_font = ExtResource("2_vdxyd")
 message_bold_font = ExtResource("2_vdxyd")
+credits_text = "**Project Head**
+Dominique Valencia
+
+**Developers**
+Christian Josef Agsao
+Jude Homer Olea
+Karl Matthew Bañas
+
+**Special Thanks**
+Katrina Louise Walton
+Kenn Howell De los Reyes
+Mariane Ynna Nidea"
 credits_font = ExtResource("2_vdxyd")
 credits_bold_font = ExtResource("2_vdxyd")
 credits_font_size = 36

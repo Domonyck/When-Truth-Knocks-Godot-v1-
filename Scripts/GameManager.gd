@@ -59,15 +59,16 @@ var next_witness_timer: float = 60.0
 @export var play_intro: bool = true
 @export var intro_start_delay: float = 1.0   # wait for the scene/fade to settle before the box appears
 @export var intro_lines: Array[String] = [
-	"A crack of thunder splits the sky, and the whole room shudders with it. My heart is still hammering...",
-	"Wait... where was I? What was I doing? The rain, the flickering lights, that thunder... my head is a blur.",
-	"Right. The investigation. That's why I'm here. That's why I'm still awake at this hour.",
-	"Maya Reyes. Sixteen years old. Reported missing, written off as a runaway, and then forgotten. The case was abandoned a decade ago, and nobody has lifted a finger since.",
-	"But someone called me. Someone wants her found. Tonight, I find out what really happened to her.",
-	"The manuscript has to be finished before 6 AM. Every lead I piece together goes into it. If dawn comes and it isn't done, everything I do here is for nothing.",
-	"People will come knocking. I'll hear every one of them out, but people lie, or misremember, or say what they think I want to hear. I accept only the truth, and I turn the rest away.",
-	"And this place... something feels off tonight. If the lights die, or I hear something I can't explain, I stay sharp. I stay calm. Not everything here has an explanation.",
-	"Alright. Let's begin.",
+	"A deafening crack of thunder jolts me awake. Damn... I must've dozed off.",
+	"How long was I out? The rain's gotten worse... and I still have work to do.",
+	"Right. The case. Can't afford to lose track of time.",
+	"Maya Reyes. Sixteen when she went missing. Ten years have passed, and despite all the searches and investigations, nobody ever found out what happened to her.",
+	"Funny how I ended up with this one. Asked around for something to work on, and they handed me a case that's been sitting untouched for years. Didn't seem like anyone was particularly eager to take it.",
+	"Well, I suppose that's what happens when you're the new guy. Still, I need to start somewhere. Maybe I can finally show them what I'm capable of.",
+	"I have until six in the morning to put this report together. I'll need to speak with the locals, go through whatever records are left, and make sense of anything that might help explain her disappearance.",
+	"People will come knocking. I'll hear them out, but I can't take everything at face value. Ten years is a long time. Memories fade, details get mixed up, and some people might have their own reasons for keeping quiet.",
+	"Something about tonight feels strange. Maybe it's just the storm, or maybe I'm more tired than I thought. Either way, I need to keep my head clear.",
+	"Alright... let's get started.",
 ]
 var in_intro: bool = false              # true from load until the monologue is finished (pauses clock + witnesses)
 var intro_dialogue_open: bool = false   # true while the box is up and clicks advance it

@@ -26,14 +26,14 @@ const WITNESS_CASE_MAP := {
 
 # Witness-specific Monkeytype manuscripts loaded when that witness unlocks their case
 const WITNESS_MANUSCRIPTS := {
-	"teacher": "The classroom smells like chalk dust; the teacher's hands won't stay still. Unexcused absences, stacked for months. \"I flagged it,\" she says, \"pero walang gumalaw.\" Even when she called home, the mother panicked and hung up. None of it proves anything. Yet.",
-	"classmate2_bully": "The classroom smells like chalk dust. Behind the bleachers after sixth period, someone saw Maya climb into a black SUV. Scrawled near the back row, half-erased: \"sugar daddy.\" Even the school bully caught her whispering about quotas before crying in the washroom.",
-	"classmate1_friend": "Her room is too tidy. Under the bed: a second phone, shoes still boxed, gifts no one explains. Her closest friend noticed the burner phone and designer jackets weeks ago -- and how Maya stared at the floor and told her to shut up. Someone is funding a double life.",
-	"mother": "Her room is too tidy. Under the bed: a second phone, shoes still boxed, gifts no one explains. The mother's voice catches when pressed -- admitting Maya has been going out with \"a friend\" named Mang Rudy. She calls it a family arrangement. You write bugaw in the margin.",
-	"marites": "Marites remembers a dark tinted sedan idling near the alley past midnight -- \"hindi naman akin ang anak.\" An envelope changed hands outside the gate, followed by expensive cigarette smoke drifting from the shed. Nothing happens on this narrow row without someone watching.",
-	"basurero": "Behind the narrow alley row, the green recycling bin tells the story the household won't. The basurero found sealed foil wrappers and adult contraceptives buried beneath ordinary waste -- too embarrassed to confront them. Combined with a hotel keycard in the trash, the pattern is unmistakable.",
-	"classmate3": "Classmate 3 walks the route by heart -- away from the north bus stop, toward the old commercial motels downtown. The same red sedan. An older man waiting at the curb, and Maya stepping out clutching a cash-stuffed envelope, completely numb. She wasn't running away; she was being delivered.",
-	"father": "The back service exit near the kitchen avoids the neighbor's porch light. Her father finally admits she slipped out through the rear door -- and that money has been \"okay lately\" since she started meeting her mother's contact. You sit with that before typing your report. Bugaw.",
+	"teacher": "Maya's former teacher remembers a noticeable change during her final months at school. Her grades declined, and her absences became increasingly frequent. Several reports were filed, but nothing came of them. Her mother once visited to excuse the absences, citing family matters. The teacher still regrets not looking further into it.",
+	"classmate2_bully": "A former bully recalls hearing rumors about Maya meeting an older man. Some students referred to him as her 'sugar daddy.' The witness also remembers seeing a black SUV near the school gate, though they cannot confirm whether Maya was inside. Most of what circulated back then was dismissed as school gossip.",
+	"classmate1_friend": "Maya's closest friend remembers her sudden change in lifestyle. She began carrying a new phone, wearing expensive shoes, and receiving gifts she couldn't explain. Whenever asked where they came from, Maya would laugh and tell her friend not to make a fuss. Even someone so close to her knew surprisingly little about what was happening.",
+	"mother": "Maya's mother becomes uncomfortable when I ask about the months before her disappearance. She eventually admits that Maya had been meeting an older acquaintance named Mang Rudy. She claims he helped the family with errands and occasionally took Maya places. She insists it was nothing unusual, calling it a family arrangement. Her hesitation suggests there's more to the story.",
+	"marites": "She remembers a dark, tinted car idling near the alley, sometimes well past midnight. She also recalls seeing Maya's mother speaking with an unfamiliar man outside their home, exchanging an envelope that appeared to contain money. She dismissed it as a personal matter at the time. Ten years later, she wonders if it meant something more.",
+	"basurero": "The garbage collector remembers finding unusual items in the Reyes household's rubbish around the time Maya disappeared. Among the discarded items were a hotel keycard and used contraceptive packaging. He never reported them, thinking it was none of his business. These details alone prove nothing, but they may be worth investigating.",
+	"classmate3": "A former classmate walks the route by heart, away from the north bus stop, toward the old commercial motels downtown. The same red sedan. An older man waiting at the curb, and Maya stepping out clutching a cash-stuffed envelope, completely numb. She wasn't running away; she was being delivered.",
+	"father": "Maya's father claims he was rarely home during the months before her disappearance. He eventually admits that Maya sometimes slipped out through the back entrance near the kitchen. He also remembers that money became less of a problem after she started meeting someone introduced through her mother. He never questioned it. I find that difficult to understand.",
 }
 
 class DialogueLine:
@@ -96,7 +96,7 @@ func new_game() -> void:
 	order = [INTRO_ID, "case1", "case2", "case3", "case4"]
 
 	_build_case(INTRO_ID, [],
-		"Three weeks in this city and the cases were still routine work; unpaid invoices, wandering house cats, husbands who forgot their own anniversaries. Then a forum post caught my eye late one night -- an anonymous thread about a missing child, buried under dead links and paranoid warnings. I saved it before I could think twice. By morning, someone already had my number."
+		"I asked around for a case I could take on, but most of the older investigators didn't seem particularly interested in giving me one. Eventually, someone pointed me toward an old file that had been sitting in the archives for years. A young girl went missing ten years ago. The department spent years following leads, interviewing witnesses, and searching for answers, but nothing ever came of it. From what I've gathered, nobody is particularly keen on reopening it. Let's see if I can get somewhere with it."
 	)
 	cases[INTRO_ID].unlocked = true
 
@@ -118,11 +118,11 @@ func new_game() -> void:
 	)
 
 	_build_witness("mother", "Mother", [
-		_t("She's been... stressed, that's all. Teenagers get moody, you know? I don't think it's anything serious. She'll turn up.", false),
-		_t("Maybe she really did run off with a boy. Kids these days, sila-sila lang, they don't tell us anything anymore.", false),
+		_t("She's been... stressed, that's all. Teenagers get moody, you know? I don't think it's anything serious.", false),
+		_t("Maybe she really did run off with a boy. Mga bata talaga, sila-sila lang, they don't tell us anything anymore.", false),
 		_t("She's been going out a lot lately -- with, uh, a friend of mine. Mang Rudy; he helps us with... errands. He checks up on her sometimes. It's fine, it's -- it's a family arrangement, that's all.", true),
 	])
-
+	
 	_build_witness("father", "Father", [
 		_t("I don't know anything, ha. I'm always at work -- or, wherever. Ask her mother, she's the one who knows the schedule.", false),
 		_t("Maybe she just wanted attention. Girls her age, they want drama, that's it.", false),
@@ -142,7 +142,7 @@ func new_game() -> void:
 	])
 
 	_build_witness("classmate1_friend", "Classmate 1 (The Friend)", [
-		_t("She seemed happy, actually -- said may boyfriend siya from another school. Sabi niya, 'ipapakilala ko sa'yo balang araw.' Wala akong nakita, pero ganoon sabi niya.", false),
+		_t("She seemed happy, actually?? Said may boyfriend siya from another school. Sabi niya, 'ipapakilala ko sa'yo balang araw.' Wala akong nakita, pero ganoon sabi niya.", false),
 		_t("Baka na-stress lang siya kay sir -- parang mahigpit kasi si teacher tungkol sa grades niya. Baka doon galing lahat 'to.", false),
 		_t("She had a new phone, expensive pa; and shoes, gifts -- hindi niya sinasabi galing kanino. Tinanong ko minsan, natawa lang siya, sabi 'wag ka na maingay.' Hindi ko na po tinuloy magtanong.", true),
 	])
@@ -206,138 +206,131 @@ func _add_conversation(witness_id: String, lines: Array[DialogueLine]) -> void:
 func _build_all_conversations() -> void:
 	# --- MOTHER ---
 	_add_conversation("mother", [
-		_line("player", "Come on in out of the rain, Mrs. Reyes. Please, have a seat—no rush at all. I'm investigating Maya's disappearance and just want to help bring her home safely."),
-		_line("witness", "Private investigator? Sino nag-hire sa'yo? Hindi naman kami nagbayad ng detective—may blotter na sa presinto."),
-		_line("player", "I understand it's overwhelming having someone new ask questions, especially after dealing with the precinct. Whenever you're ready, just tell me how things were at home before she went missing."),
+		_line("player", "Mrs. Reyes? Thank you for coming. Please, have a seat. I know this case has been brought up before, but I'd like to understand what things were like at home before Maya disappeared."),
+		_line("witness", "Private investigator? Sino nag-hire sa'yo? Hindi naman kami nagbayad ng detective. May blotter na sa presinto."),
+		_line("player", "I'm with the department, ma'am. I've been assigned to review Maya's old case. I understand you've answered these questions before, but I'd appreciate hearing your account again.")
 	])
 	_add_conversation("mother", [
-		_line("player", "Thank you for making the trip up here in this weather, Mrs. Reyes. Take a breath—I know the precinct marked this as a runaway, but I'd rather hear directly from her mother."),
-		_line("witness", "Wala naman akong tinatago. Pagod na pagod na ako kakahanap sa District 4, tapos kung anu-ano pang tsismis ang naririnig ko."),
-		_line("player", "I hear you, and I'm not here to judge or add to the noise. Take your time and walk me through her last few days at home."),
+		_line("player", "Good evening, Mrs. Reyes. I appreciate you coming out in this weather. I've been reviewing Maya's case, and there are still some things I'd like to clarify."),
+		_line("witness", "Wala naman akong tinatago. Pagod na pagod na ako kakahanap noon, tapos kung anu-ano pang tsismis ang naririnig ko."),
+		_line("player", "I understand, ma'am. I'm not here to entertain rumors. I just want to establish what happened during the months before she went missing.")
 	])
 	_add_conversation("mother", [
-		_line("player", "Good evening, Mrs. Reyes. Come sit down and dry off a bit. I've been trying to piece together Maya's timeline around District 4, and I wanted to check in with you directly."),
-		_line("witness", "Bakit mga kapitbahay ang pinapakinggan mo? Anak ko si Maya, mas kilala ko siya kaysa kanino man."),
-		_line("player", "And that's exactly why you're the person I want to listen to. No pressure—just share your side of what happened."),
+		_line("player", "Mrs. Reyes, please come in. I've been assigned to revisit Maya's disappearance. I know it's been a long time, but I was hoping you could help me fill in some gaps."),
+		_line("witness", "Bakit mga kapitbahay ang pinapakinggan mo? Anak ko si Maya. Mas kilala ko siya kaysa kanino man."),
+		_line("player", "And that's why I wanted to speak with you directly. The neighbors have their recollections, but I'd like to hear what you remember yourself.")
 	])
-
 	# --- FATHER ---
 	_add_conversation("father", [
-		_line("player", "Evening, Mr. Reyes. Come in and take a seat—I appreciate you climbing all these stairs after a long shift. I'm following up on Maya's case."),
-		_line("witness", "Gabi na ah. Kakauwi ko lang galing trabaho, wala akong gana sa mga imbestiga-imbestiga na 'yan."),
-		_line("player", "I completely understand you're exhausted, sir, so I won't keep you long. Even a small detail from before she went missing could really help."),
+		_line("player", "Good evening, Mr. Reyes. Come in and take a seat. I understand you've just finished work, so I'll try not to keep you long. I'm reviewing Maya's old case."),
+		_line("witness", "Gabi na ah. Kakauwi ko lang galing trabaho. Wala akong gana sa mga imbestiga-imbestiga na 'yan."),
+		_line("player", "I understand, sir. I wouldn't ask if it weren't important. Even something you remember from those last few months could help.")
 	])
 	_add_conversation("father", [
-		_line("player", "Take a seat and relax for a minute, Mr. Reyes. I've been reviewing the local notes on Maya, and a few neighbors in District 4 mentioned late-night activity near your place."),
+		_line("player", "Mr. Reyes, thanks for coming. I've been looking through the original investigation records, and I wanted to hear directly from the family about Maya's routine."),
 		_line("witness", "Sino nagsabi niyan? Mga chismoso sa eskinita namin, walang magawa kundi manilip ng buhay ng may buhay."),
-		_line("player", "Neighbors talk, I know how that goes. That's why I'd rather hear the truth straight from you—what was your routine like around the time she left?"),
+		_line("player", "I've spoken with a few people, but I'm not here to take their word as fact. I'd rather hear your side of things.")
 	])
 	_add_conversation("father", [
-		_line("player", "Good evening, sir. Have a seat out of the storm. I'm handling Maya's missing person file, and I just wanted to have a quiet, straightforward chat."),
-		_line("witness", "Huwag mo na kaming idamay sa gulo. Dalaga na 'yon, may sariling isip na."),
-		_line("player", "I'm not here to cause trouble for your family, Mr. Reyes. She's still sixteen, and anything you noticed could point us in the right direction."),
+		_line("player", "Good evening, sir. Please, have a seat. I know it's been ten years, but I'm trying to put together a clearer account of what happened to Maya."),
+		_line("witness", "Huwag mo na kaming idamay sa gulo. Dalaga na 'yon, may sarili nang isip."),
+		_line("player", "She was only sixteen when she disappeared, sir. Whatever you remember from that time is worth hearing.")
 	])
-
 	# --- MARITES / NEIGHBOR ---
 	_add_conversation("marites", [
-		_line("player", "Watch your step by the door—the floor's a little wet. Thank you for coming all this way, Ate. You live right beside the Reyes house in District 4, right?"),
-		_line("witness", "Oo, magkatabi lang bintana namin! Naku, buti may nag-imbestiga na talaga, kanina pa ako kinakabahan sa mga nangyayari doon."),
-		_line("player", "Take your time and catch your breath. You're completely safe here—just tell me calmly whatever you've noticed along the alley."),
+		_line("player", "Watch your step, Ate. The floor's a little wet. You're the neighbor, right? You lived beside the Reyes family when Maya disappeared?"),
+		_line("witness", "Oo! Magkatabi lang bintana namin. Naku, buti naman at may nagbalik sa kaso niya."),
+		_line("player", "I'm going through the old investigation again. I'd like to hear what you remember about the neighborhood back then.")
 	])
 	_add_conversation("marites", [
-		_line("player", "Good evening, Ate. Please, have a comfortable seat. I'm looking into Maya Reyes's disappearance, and folks on the block mentioned you usually have a good eye on the street."),
+		_line("player", "Good evening, Ate. Please, make yourself comfortable. A few people mentioned that you knew the Reyes family quite well."),
 		_line("witness", "Hindi naman sa pakialamera ako ha, pero sa kitid ng eskinita namin, kahit kaluskos sa gabi rinig ko."),
-		_line("player", "Nobody's calling you nosy—looking out for a missing kid is a good thing. What stood out to you before Maya vanished?"),
+		_line("player", "That's actually why I'd like to speak with you. Sometimes the people living nearby notice things that never make it into official reports.")
 	])
 	_add_conversation("marites", [
-		_line("player", "Pull up a chair and make yourself comfortable. No police uniforms or loud questions here—just a quiet conversation to help find Maya."),
-		_line("witness", "Basta huwag mo sasabihin sa mag-asawa na pumunta ako dito ha! Mahirap na, pader lang pagitan namin."),
-		_line("player", "You have my word—your name stays completely off the record and between the two of us. Whenever you're ready, tell me what you saw."),
+		_line("player", "Come in out of the rain, Ate. I'm reviewing Maya Reyes's disappearance, and I was hoping you could help me understand what was happening around the neighborhood."),
+		_line("witness", "Basta huwag mo akong idamay sa gulo ha! Pader lang ang pagitan namin ng mag-asawa."),
+		_line("player", "I understand. I won't put words in your mouth or twist what you tell me. I just need an honest account of what you remember.")
 	])
-
 	# --- BASURERO ---
 	_add_conversation("basurero", [
-		_line("player", "Come on in, Kuya, and don't worry about your boots—the floor's already damp from the rain. You handle the collection route along the District 4 alley, right?"),
-		_line("witness", "Opo, Boss. Pero taga-hakot lang po ako ng basura doon, baka wala naman akong alam sa pagkawala nung bata."),
-		_line("player", "No pressure at all, Kuya. Sometimes people who work the streets notice the quiet details everyone else misses. Did anything around their place catch your eye?"),
+		_line("player", "Come on in, Kuya. Don't worry about your boots; the floor's already damp from the rain. You handled the collection route along the District 4 alley, right?"),
+		_line("witness", "Opo, Boss. Pero taga-hakot lang po ako ng basura doon. Baka wala naman akong alam sa pagkawala nung bata."),
+		_line("player", "That's all right. I'm not expecting you to know everything. I'm just speaking with people who might have noticed something around the neighborhood.")
 	])
 	_add_conversation("basurero", [
-		_line("player", "Salamat sa pagpunta, Kuya. Please, take a seat and rest for a bit. I'm investigating Maya Reyes's case, and I'm just checking every part of the neighborhood."),
+		_line("player", "Thanks for coming, Kuya. Please, take a seat. I'm reviewing a missing-person case from ten years ago, and your collection route used to pass by the Reyes household."),
 		_line("witness", "Sa trabaho namin, Boss, marami kang nakikita pero tahimik ka na lang. Ayoko pong madamay sa away-kapitbahay."),
-		_line("player", "I respect that, and I won't drag your name into anything. Just share whatever you remember near their curb—it stays strictly between us."),
+		_line("player", "I understand. I'm not asking you to get involved in anyone's disputes. Just tell me if anything unusual caught your attention back then.")
 	])
 	_add_conversation("basurero", [
-		_line("player", "Good evening, Kuya. Come in out of the weather and have a seat. I'm trying to put together a clear picture of Maya Reyes's routine before she went missing."),
+		_line("player", "Good evening, Kuya. Come in out of the weather. I'm trying to reconstruct Maya Reyes's routine before she went missing. I thought you might remember something from your rounds."),
 		_line("witness", "Ah, yung dalagita sa dulo ng eskinita? Matagal ko na ring napapansin na kakaiba kilos sa bahay nila."),
-		_line("player", "I appreciate you speaking up, Kuya. Take your time—what seemed unusual to you?"),
+		_line("player", "You remember the household? That's helpful. What exactly seemed unusual to you?")
 	])
-
 	# --- CLASSMATE 1 (THE FRIEND) ---
 	_add_conversation("classmate1_friend", [
-		_line("player", "Hey, come on in and take a seat. Don't be nervous—you're not in any trouble at all. I'm just investigating Maya's disappearance so we can find her."),
+		_line("player", "Hey, come on in. You must be Maya's former classmate. Don't worry, you're not in trouble. I just want to learn a little more about the girl you knew."),
 		_line("witness", "Opo... magkaibigan po kami sa school, pero hindi ko po talaga alam kung nasaan siya ngayon."),
-		_line("player", "I believe you, and I'm glad she had a good friend like you. Just take it easy and tell me how she was acting in the weeks before she stopped coming to class."),
+		_line("player", "I understand. It's been a long time, but perhaps you remember how she was acting during her last few months at school?")
 	])
 	_add_conversation("classmate1_friend", [
-		_line("player", "Rough night to travel across town—thanks for coming up here. You and Maya were pretty close at school, weren't you?"),
-		_line("witness", "Natatakot po kasi ako baka magalit si Tita—yung mama niya—pag nalaman niyang nakikipag-usap ako sa detective."),
-		_line("player", "You don't have to worry about that. Her parents won't hear a single word from me—just share whatever you feel comfortable telling me."),
+		_line("player", "Thanks for coming all this way. I know talking about an old friend isn't easy. You and Maya were pretty close, weren't you?"),
+		_line("witness", "Natatakot po kasi ako baka magalit si Tita, yung mama niya, pag nalaman niyang nakikipag-usap ako sa inyo."),
+		_line("player", "I can't promise how other people will react, but I'm not here to blame you for anything. Just tell me what you remember, honestly.")
 	])
 	_add_conversation("classmate1_friend", [
-		_line("player", "Have a seat and relax for a moment. I've been reading through Maya's file, and honestly, the rumors going around don't quite match the girl you knew."),
+		_line("player", "Have a seat. I've been going through Maya's old school records, and I'd like to hear from someone who actually knew her outside the classroom."),
 		_line("witness", "Sabi ng iba naglayas daw siya, pero... hindi naman siya ganoon dati eh."),
-		_line("player", "That's really helpful to hear. Whenever you're ready, tell me what you noticed changing with her."),
+		_line("player", "That's an important distinction. What makes you think she wouldn't have left on her own?")
 	])
-
 	# --- CLASSMATE 2 (THE BULLY) ---
 	_add_conversation("classmate2_bully", [
-		_line("player", "Hey, come in and take a seat. I know an investigator's office isn't where you want to spend your evening, so I'll keep this brief and straightforward."),
-		_line("witness", "Tss. Bakit ako pinatawag mo? Hindi naman kami close ni Maya, wala akong pake kung saan siya nagpunta."),
-		_line("player", "Fair enough—you don't have to be friends with someone to notice what happens around school. Just tell me calmly whatever you happened to see."),
+		_line("player", "Hey, come in and take a seat. I know this probably isn't how you planned to spend your evening, but I appreciate you showing up."),
+		_line("witness", "Tss. Bakit ako tinatanong mo? Hindi naman kami close ni Maya. Wala akong pake kung saan siya nagpunta."),
+		_line("player", "You don't have to be close to someone to notice things around school. I'm just interested in what you remember.")
 	])
 	_add_conversation("classmate2_bully", [
-		_line("player", "Come on in out of the rain. I'm looking into Maya Reyes's disappearance, and a few people mentioned you might have noticed who she hung around with."),
+		_line("player", "Come in out of the rain. I'm reviewing Maya Reyes's disappearance, and your name came up while I was looking through the old school accounts."),
 		_line("witness", "Kung iniisip mong may kinalaman ako sa pagkawala niya, nagkakamali ka."),
-		_line("player", "Relax, nobody's pointing fingers at you here. I'm just trying to get the full picture—what did you observe around campus?"),
+		_line("player", "I'm not accusing you of anything. I just want to know what you saw around campus back then.")
 	])
 	_add_conversation("classmate2_bully", [
-		_line("player", "Have a seat—no need to stay on guard. Most of your class seems hesitant to talk about Maya, so I appreciate you showing up."),
-		_line("witness", "Eh totoo namang maraming kalokohan 'yon pagkatapos ng klase, nagbabait-baitan lang."),
-		_line("player", "All right, I'm listening. Tell me plainly what you saw after classes let out."),
+		_line("player", "Have a seat. I've spoken with a few of Maya's former classmates, but I'd like to hear from everyone who might remember something."),
+		_line("witness", "Eh totoo namang maraming kalokohan 'yon pagkatapos ng klase. Nagbabait-baitan lang."),
+		_line("player", "All right. You clearly have your own opinion of her. But I'm more interested in what you actually witnessed.")
 	])
-
 	# --- CLASSMATE 3 ---
 	_add_conversation("classmate3", [
-		_line("player", "Good evening. Thanks for coming up to the office in this weather—have a seat. I'm just trying to trace Maya's usual route after dismissal."),
+		_line("player", "Good evening. Thanks for coming up to the office in this weather. I understand you and Maya sometimes walked out of school together?"),
 		_line("witness", "Ah, sabay po kami minsan lumalabas ng gate, pero naghihiwalay din kami pagdating sa sakayan."),
-		_line("player", "That's already a big help. Do you remember which direction she usually headed from there?"),
+		_line("player", "I see. Do you remember which direction she usually went after you parted ways?")
 	])
 	_add_conversation("classmate3", [
-		_line("player", "Come in and make yourself comfortable. I'm investigating Maya Reyes's case, and I'm grateful you took the time to stop by."),
+		_line("player", "Come in and make yourself comfortable. I'm reviewing Maya's old case, and I heard you might remember her usual route home."),
 		_line("witness", "Hindi ko po alam kung makakatulong 'to, pero ilang beses ko siyang nakita pagkatapos ng klase."),
-		_line("player", "Even small details end up being the most important ones. Take your time and tell me what you saw."),
+		_line("player", "Even a small detail could help. Just tell me what you remember, and we'll work from there.")
 	])
 	_add_conversation("classmate3", [
-		_line("player", "Have a seat out of the rain. I'm putting together a timeline of Maya's last few weeks—you sat near her in class, right?"),
-		_line("witness", "Opo. Tahimik lang siya nitong mga nakaraang buwan, parang laging nagmamadali umalis pag-bell."),
-		_line("player", "I appreciate you paying attention. Did you ever notice where she was heading in such a hurry?"),
+		_line("player", "Have a seat out of the rain. I'm putting together a timeline of Maya's last few months at school. You used to see her around dismissal time, right?"),
+		_line("witness", "Opo. Tahimik lang siya nitong mga nakaraang buwan, parang laging nagmamadaling umalis pag-bell."),
+		_line("player", "Did you ever notice where she was heading? Or whether someone was waiting for her?")
 	])
-
 	# --- TEACHER ---
 	_add_conversation("teacher", [
-		_line("player", "Good evening, sir. Please, have a seat—thank you so much for making time after school hours to help with Maya's case."),
-		_line("witness", "Matagal na akong nag-aalala kay Maya. Sa wakas may nag-iimbestiga nang seryoso sa kaso niya."),
-		_line("player", "I'm glad we could speak. You know her classroom routine best, so whenever you're ready, walk me through what you noticed."),
+		_line("player", "Good evening, sir. Please, have a seat. Thank you for making time to speak with me about Maya Reyes. I understand you were one of her teachers."),
+		_line("witness", "Matagal na akong nag-aalala kay Maya. Sa wakas may nagbabalik sa kaso niya."),
+		_line("player", "I've been assigned to review the old investigation. You knew her as a student, so I'd like to hear what you noticed before she disappeared.")
 	])
 	_add_conversation("teacher", [
-		_line("player", "Come on in out of the rain, sir, and make yourself comfortable. I'm investigating Maya Reyes's disappearance and wanted to check in with you."),
+		_line("player", "Come in out of the rain, sir. I've been reviewing Maya's school records, and I noticed several changes in her attendance during her final months."),
 		_line("witness", "Sa totoo lang, matino siyang estudyante dati. Bigla na lang nagbago nitong huling dalawang buwan."),
-		_line("player", "That's a really important detail. Could you tell me a bit more about those changes—and how her family responded when you reached out?"),
+		_line("player", "I noticed that in the records as well. Could you tell me what changed, and whether you ever managed to reach her family?")
 	])
 	_add_conversation("teacher", [
-		_line("player", "Thank you for coming up to this quiet loft, sir. Take a breath—I just want to have a calm, thorough look at Maya's behavior at school."),
-		_line("witness", "Basta makatulong mahanap si Maya, sasabihin ko lahat ng nasa record ko at lahat ng napansin ko."),
-		_line("player", "I truly appreciate your openness, sir. Take your time and start wherever feels right."),
+		_line("player", "Thank you for coming, sir. I know it's been a decade, but I'm hoping your old class records and recollections might help fill in some gaps."),
+		_line("witness", "Basta makatulong sa pag-unawa kung ano ang nangyari kay Maya, sasabihin ko lahat ng naaalala ko."),
+		_line("player", "I appreciate that, sir. Let's start with the last few months you had her in class.")
 	])
 
 func draw_conversation_for_witness(witness_id: String) -> Array[DialogueLine]:
