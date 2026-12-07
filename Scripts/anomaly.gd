@@ -196,14 +196,17 @@ func _schedule_next_event() -> void:
 	var max_delay: float
 
 	if total_minutes < 3.0:
-		min_delay = 45.0
-		max_delay = 55.0
+		min_delay = 75.0
+		max_delay = 120.0
 	elif total_minutes < 6.0:
-		min_delay = 40.0
-		max_delay = 45.0
+		min_delay = 65.0
+		max_delay = 100.0
+	elif total_minutes < 9.0:
+		min_delay = 60.0
+		max_delay = 80.0
 	else:
-		min_delay = 30.0
-		max_delay = 35.0
+		min_delay = 45.0
+		max_delay = 75.0
 
 	cooldown_timer = randf_range(min_delay, max_delay)
 
@@ -382,7 +385,21 @@ func _sequence_cancelled(my_run: int) -> bool:
 
 func is_game_over() -> bool:
 	return _game_over
+	
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_PAGEUP:
+		get_viewport().set_input_as_handled()
+		test_game_over_2()
 
+func test_game_over_2() -> void:
+	if _game_over or _external_sequence:
+		return
+	var gm = get_tree().get_first_node_in_group("game_manager")
+	if gm != null and (gm.get("gameover_sequence_active") or gm.get("case_solved_active")):
+		return
+	print("[DEBUG] PageUp pressed -> triggering lives-lost game over (game over 2).")
+	_lives = 0
+	_trigger_game_over()
 # ---- Helpers GameManager uses for the 6 AM ending ----
 ## Freezes all anomaly activity and lets the helpers below run outside a life-loss game over.
 func begin_external_sequence() -> void:

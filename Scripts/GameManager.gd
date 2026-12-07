@@ -50,9 +50,9 @@ var jumpscare_playing: bool = false
 var _jumpscare_roll_timer: float = 0.0
 # ---------------------------------
 @export_group("Witness Spawning")
-@export var witness_interval: float = 60.0      # base time between witnesses
+@export var witness_interval: float = 40.0      # base time between witnesses
 @export var wrong_decision_penalty: float = 20.0 # extra delay for a wrong choice
-var next_witness_timer: float = 60.0
+var next_witness_timer: float = 40.0
 
 # --- OPENING MONOLOGUE ---
 @export_group("Intro Monologue")
@@ -1191,10 +1191,40 @@ func _end_jumpscare() -> void:
 
 # ---------------- TEST / DEBUG TRIGGER ----------------
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_END:
-		get_viewport().set_input_as_handled()
-		test_case_solved_ending()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_END:
+			get_viewport().set_input_as_handled()
+			test_case_solved_ending()
+		elif event.keycode == KEY_PAGEDOWN:
+			get_viewport().set_input_as_handled()
+			test_game_over_1()
+			
+func test_game_over_1() -> void:
+	if gameover_sequence_active or case_solved_active or shift_ended:
+		return
+	if dominic.is_game_over():
+		return
 
+	# Clear active intro/monologue/conversation/poster states so the ending starts cleanly
+	in_intro = false
+	intro_dialogue_open = false
+	poster_pause_active = false
+	in_conversation = false
+	current_testimony = null
+	if monologue_open:
+		monologue_open = false
+		monologue_finished.emit()
+	if _active_type_tween and _active_type_tween.is_valid():
+		_active_type_tween.kill()
+	_active_type_tween = null
+	_hide_wanted_poster_focus()
+	if name_label: name_label.visible = false
+	if Accept: Accept.visible = false
+	if Decline: Decline.visible = false
+
+	print("[DEBUG] PageDown pressed -> triggering 6 AM ending (game over 1).")
+	shift_ended = true
+	_on_6_am_reached()
 func test_case_solved_ending() -> void:
 	if case_solved_active or gameover_sequence_active:
 		return

@@ -96,7 +96,7 @@ func new_game() -> void:
 	order = [INTRO_ID, "case1", "case2", "case3", "case4"]
 
 	_build_case(INTRO_ID, [],
-		"I asked around for a case I could take on, but most of the older investigators didn't seem particularly interested in giving me one. Eventually, someone pointed me toward an old file that had been sitting in the archives for years. A young girl went missing ten years ago. The department spent years following leads, interviewing witnesses, and searching for answers, but nothing ever came of it. From what I've gathered, nobody is particularly keen on reopening it. Let's see if I can get somewhere with it."
+		"I asked around for a case I could take on, but most of the older investigators didn't seem particularly interested in giving me one. Eventually, someone pointed me toward an old file that had been sitting in the archives for years. A young girl went missing ten years ago. Let's see if I can get somewhere with it."
 	)
 	cases[INTRO_ID].unlocked = true
 

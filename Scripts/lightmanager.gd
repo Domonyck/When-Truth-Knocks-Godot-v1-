@@ -68,10 +68,6 @@ func _process_random_cutout(delta: float) -> void:
 				# When a light randomly turns off, make IT interactable so the player can fix/turn it back on
 				_set_area_interactable(area, true)
 
-func _unhandled_input(event: InputEvent) -> void:
-	# DEBUG: press B to force a blackout
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_PAGEDOWN:
-		force_blackout()
 
 ## force = true ignores the "witness is busy" check (used by the game-over sequence).
 ## silent = true skips the "You should check outside." notification.
