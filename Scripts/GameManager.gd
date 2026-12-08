@@ -43,7 +43,7 @@ var shift_ended: bool = false
 @export var jumpscare_roll_interval: float = 10.0 # how often it rolls the dice after 8 min
 @export_range(0.0, 1.0) var jumpscare_chance: float = 0.15 # chance per roll
 @export var jumpscare_duration: float = 2.0       # visible + audio length
-@export var jumpscare_cooldown: float = 120.0     # seconds after a jumpscare before it can be rolled again
+@export var jumpscare_cooldown: float = 100.0     # seconds after a jumpscare before it can be rolled again
 var jumpscare_pending: bool = false   # chance succeeded, waiting for player to leave PC/board
 var _jumpscare_cooldown_left: float = 0.0
 var jumpscare_playing: bool = false
@@ -103,7 +103,11 @@ var _monologue_unlock_camera: bool = true
 var _box_fade_tween: Tween = null
 # True while the game-over sequence runs: freezes clock / witness spawning / jumpscares.
 var gameover_sequence_active: bool = false
-
+@export_group("Door Warning")
+@export var door_warning_delay: float = 5.0     # seconds after a knock before the "!" appears
+@export var door_warning_duration: float = 3.0  # how long the "!" flashes
+var _knock_id: int = 0
+var _warning_shown: bool = false
 # --- CASE SOLVED ENDING (main room -> white news screen -> "A week later" -> MainRoomEnding) ---
 @export_group("Case Solved Ending")
 ## When the last true testimony is accepted (StoryData.TRUE_TESTIMONY_CAP reached) the ending starts by itself.
@@ -346,6 +350,28 @@ func _knock_for_next_witness() -> void:
 		return
 	waiting_for_door = true
 	door.trigger_knock()
+	_watch_unanswered_knock()
+## Shows the warning cue if the player hasn't opened the door a few seconds after a knock.
+func _watch_unanswered_knock() -> void:
+	_knock_id += 1
+	var my_knock := _knock_id
+	var my_run := _run_id
+	var start_ms := Time.get_ticks_msec()
+
+	await get_tree().create_timer(door_warning_delay, true).timeout
+
+	print("[Warning] waited ", (Time.get_ticks_msec() - start_ms) / 1000.0, "s (setting: ", door_warning_delay, "s)")
+
+	# Bail out if anything changed while we waited
+	if my_run != _run_id or not is_inside_tree():
+		return                      # game was reset
+	if my_knock != _knock_id:
+		return                      # a newer knock replaced this one
+	if not waiting_for_door or gameover_sequence_active:
+		return                      # door was opened, or an ending started
+
+	_warning_shown = true
+	WarningCue.show_message("Someone is at the Door", 10.0)
 	
 func _on_6_am_reached() -> void:
 	print("6:00 AM REACHED! The shift is over.")
@@ -606,6 +632,9 @@ func _clear_witness_for_ending() -> void:
 
 func _on_visitor_revealed() -> void:
 	waiting_for_door = false
+	if _warning_shown:
+		_warning_shown = false
+		WarningCue.hide_warning()
 	if gameover_sequence_active:
 		return   # an ending is playing: no new witnesses
 	if witnesses.is_empty() and active_witness == null:

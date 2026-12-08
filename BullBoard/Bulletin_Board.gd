@@ -24,7 +24,11 @@ signal puzzle_solved()
 @export var auto_close_on_solved: bool = true
 @export var auto_close_delay_seconds: float = 1.5
 @export var fade_in_duration: float = 0.6
-
+@export_group("Checklist Text")
+## Font used for the evidence names in the checklist.
+@export var checklist_font: Font
+@export var checklist_font_size: int = 24
+@export var checklist_font_color: Color = Color.WHITE
 const FOUND_TINT := Color(0.5, 1.0, 0.5, 0.55)
 const WRONG_FLASH := Color(1.0, 0.4, 0.4)
 
@@ -152,13 +156,29 @@ func _create_checklist(stage_name: String) -> void:
 		checkbox.text = evidence[object_name]
 		checkbox.disabled = true
 
+		if checklist_font:
+			checkbox.add_theme_font_override("font", checklist_font)
+		checkbox.add_theme_font_size_override("font_size", checklist_font_size)
+		# The checkbox is disabled, so Godot uses the "disabled" colour, not the normal one.
+		checkbox.add_theme_color_override("font_color", checklist_font_color)
+		checkbox.add_theme_color_override("font_disabled_color", checklist_font_color)
+
 		item_list.add_child(checkbox)
 		checklist_items[object_name] = checkbox
 
 
 func _mark_checklist_found(object_name: String) -> void:
-	if checklist_items.has(object_name):
-		checklist_items[object_name].button_pressed = true
+	if not checklist_items.has(object_name):
+		return
+
+	var item: Control = checklist_items[object_name]
+	checklist_items.erase(object_name)
+
+	# Fade out, then delete. The VBoxContainer closes the gap automatically.
+	var tween := create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)   # works while the tree is paused
+	tween.tween_property(item, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(item.queue_free)
 
 func _process(delta: float) -> void:
 	if not active:
@@ -200,11 +220,16 @@ func _on_item_pressed(obj: TextureButton, stage: Panel) -> void:
 	obj.disabled = true
 	obj.modulate = FOUND_TINT
 	found_count += 1
-	_mark_checklist_found(obj.name)
+
+	# Map the clicked button to its checklist key by position: 0 -> obj1, 1 -> obj2, ...
+	var buttons: Array = stage_buttons[stage.name]
+	var index := buttons.find(obj)
+	if index != -1:
+		_mark_checklist_found("obj%d" % (index + 1))
+
 	_update_status()
 
-	var total: int = stage_buttons[stage.name].size()
-	if found_count >= total:
+	if found_count >= buttons.size():
 		_on_stage_solved(stage)
 
 func _on_background_gui_input(event: InputEvent, stage: Panel) -> void:

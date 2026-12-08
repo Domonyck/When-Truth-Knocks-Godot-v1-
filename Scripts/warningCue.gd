@@ -91,7 +91,7 @@ func show_warning(duration: float = 2.0) -> void:
 	_label.add_theme_color_override("font_color", Color.WHITE)
 
 
-func show_message(text: String, duration: float = 5.0) -> void:
+func show_message(text: String, duration: float = 5.0, blink: bool = true) -> void:
 	_notification_id += 1
 	var current_id := _notification_id
 
@@ -100,9 +100,16 @@ func show_message(text: String, duration: float = 5.0) -> void:
 
 	_label.text = text
 	_label.add_theme_font_size_override("font_size", 36)
-	_label.add_theme_color_override("font_color", Color.WHITE)
+	_label.add_theme_color_override("font_color", Color.RED if blink else Color.WHITE)
 
 	_panel.modulate.a = 1.0
+
+	# Same rapid flash as show_warning()
+	if blink:
+		_tween = create_tween()
+		_tween.set_loops()
+		_tween.tween_property(_panel, "modulate:a", 0.15, 0.12)
+		_tween.tween_property(_panel, "modulate:a", 1.0, 0.12)
 
 	var remaining := duration
 
@@ -116,5 +123,18 @@ func show_message(text: String, duration: float = 5.0) -> void:
 
 	_timer_label.text = ""
 
+	# Stop the blinking, then fade out as before
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	_panel.modulate.a = 1.0
+
 	_tween = create_tween()
 	_tween.tween_property(_panel, "modulate:a", 0.0, 0.4)
+	
+func hide_warning() -> void:
+	_notification_id += 1          # makes any pending show_warning() await exit early
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	_panel.modulate.a = 0.0
+	_label.add_theme_font_size_override("font_size", 36)
+	_label.add_theme_color_override("font_color", Color.WHITE)

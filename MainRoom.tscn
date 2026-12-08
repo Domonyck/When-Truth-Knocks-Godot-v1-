@@ -1115,6 +1115,7 @@ Decline = NodePath("../DialogueUI/Control/Decline")
 characters_parent = NodePath("../SubViewportContainer/Characters")
 wanted_poster_texture = ExtResource("75_vthu4")
 clock_label = NodePath("../ClockUI/TimeLabel")
+door_warning_duration = 10.0
 ending_scene_path = "uid://cvhvvnoama37v"
 week_later_font = ExtResource("76_vyryn")
 
