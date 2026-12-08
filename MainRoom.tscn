@@ -910,7 +910,7 @@ bulletinboard_scene = ExtResource("37_cin8a")
 focus_target = NodePath("../Marker3D")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/bilboard/Area3D" unique_id=12669469]
-transform = Transform3D(9.970684, 3.1974423e-14, -4.519052e-12, -1.4033219e-11, 6.1998587, 1.0781141e-19, 1.1641532e-10, 2.0805247e-19, 0.9999996, 0.048079696, 0.17450446, 0.08151615)
+transform = Transform3D(9.5, 9.078738e-12, -1.5937474e-11, -1.369016e-11, 6.3, -6.0936935e-20, 1.51406e-10, 3.840474e-19, 1, 0.048079684, 0.17450446, 0.08151615)
 shape = SubResource("BoxShape3D_sal5q")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport" unique_id=1739561079]

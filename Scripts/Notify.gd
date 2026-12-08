@@ -1,4 +1,3 @@
-
 extends CanvasLayer
 const TYPEWRITER_FONT: FontFile = preload("res://WindowsDesktop/JMH Typewriter.otf")
 var _label: Label

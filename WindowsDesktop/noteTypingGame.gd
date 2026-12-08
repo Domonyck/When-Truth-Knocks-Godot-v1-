@@ -106,6 +106,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_render_words()
 		_save_progress()
 		get_viewport().set_input_as_handled()
+		if current_word_index == words.size() - 1 \
+				and typed_text == words[current_word_index]:
+			_submit_word()
 
 func _submit_word() -> void:
 	if words.is_empty() or current_word_index >= words.size():

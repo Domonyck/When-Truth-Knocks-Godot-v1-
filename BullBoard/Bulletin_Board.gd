@@ -9,6 +9,7 @@ signal puzzle_solved()
 @onready var bg_music: AudioStreamPlayer = $FreesoundCommunityCreepyDistortion29539
 @onready var correct_ans: AudioStreamPlayer = $FreesoundCommunityServiceBellRing14610
 @onready var wrong_ans: AudioStreamPlayer = $Mrstokes302808Mrstokes302454992
+@onready var evidence_checklist = $CanvasLayer/EvidenceChecklist
 ## How long the player has to find every item in a stage before it fails.
 @export var time_limit_seconds: float = 30.0
 ## Time deducted from the countdown for a "reckless" click (missing every
@@ -37,6 +38,32 @@ var time_remaining: float = 0.0
 var active := false
 var _flash_token := 0
 var _closing := false
+
+
+const EVIDENCE_NAMES := {
+	"Stage1": {
+		"obj1": "Maya's Doll",
+		"obj2": "Maya's Journal",
+		"obj3": "Maya's ID"
+	},
+	"Stage2": {
+		"obj1": "Pill container",
+		"obj2": "Contraceptives",
+		"obj3": "Used towel"
+	},
+	"Stage3": {
+		"obj1": "Room key",
+		"obj2": "Maya's Journal",
+		"obj3": "Letters"
+	},
+	"Stage4": {
+		"obj1": "Maya's ID",
+		"obj2": "Keychain",
+		"obj3": "Scrunchie"
+	}
+}
+
+var checklist_items: Dictionary = {}
 
 # NOTE ON ESC / PAUSE:
 # When this scene is opened as a paused overlay (e.g. by Billboard.gd,
@@ -110,6 +137,29 @@ func _setup_stage(stage: Panel) -> void:
 	else:
 		push_warning("BulletinBoard: stage '%s' has no background Control to catch reckless clicks." % stage.name)
 
+func _create_checklist(stage_name: String) -> void:
+	var item_list: VBoxContainer = evidence_checklist.get_node("VBoxContainer/ItemList")
+
+	for child in item_list.get_children():
+		child.queue_free()
+
+	checklist_items.clear()
+
+	var evidence: Dictionary = EVIDENCE_NAMES.get(stage_name, {})
+
+	for object_name in evidence:
+		var checkbox := CheckBox.new()
+		checkbox.text = evidence[object_name]
+		checkbox.disabled = true
+
+		item_list.add_child(checkbox)
+		checklist_items[object_name] = checkbox
+
+
+func _mark_checklist_found(object_name: String) -> void:
+	if checklist_items.has(object_name):
+		checklist_items[object_name].button_pressed = true
+
 func _process(delta: float) -> void:
 	if not active:
 		return
@@ -127,6 +177,7 @@ func go_to_stage(stage_name: String) -> void:
 	push_warning("BulletinBoard: no stage named '%s'." % stage_name)
 
 func _start_stage(stage: Panel) -> void:
+	_create_checklist(stage.name)
 	current_stage = stage
 	found_count = 0
 	time_remaining = time_limit_seconds
@@ -149,6 +200,7 @@ func _on_item_pressed(obj: TextureButton, stage: Panel) -> void:
 	obj.disabled = true
 	obj.modulate = FOUND_TINT
 	found_count += 1
+	_mark_checklist_found(obj.name)
 	_update_status()
 
 	var total: int = stage_buttons[stage.name].size()

@@ -22,6 +22,8 @@
 [ext_resource type="FontFile" uid="uid://1qviefdhvfht" path="res://WindowsDesktop/JMH Typewriter.otf" id="20_0h2ih"]
 [ext_resource type="Shader" uid="uid://dkorhe4hti1sr" path="res://BullBoard/newnew.gdshader" id="21_32d67"]
 
+[sub_resource type="GDScript" id="GDScript_r763s"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_scpvc"]
 shader = ExtResource("21_32d67")
 shader_parameter/shake = 0.0
@@ -35,6 +37,66 @@ shader_parameter/use_overlay = true
 shader_parameter/use_lens_distortion = true
 shader_parameter/overlay_color = Color(1, 1, 1, 10)
 shader_parameter/lens_distortion_strength = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bgfmy"]
+bg_color = Color(0, 0, 0, 0.5254902)
+
+[sub_resource type="GDScript" id="GDScript_32d67"]
+script/source = "extends PanelContainer
+
+var checklist_items: Dictionary = {}
+
+const EVIDENCE_NAMES := {
+	\"Stage1\": {
+		\"obj1\": \"Maya's Doll\",
+		\"obj2\": \"Maya's Journal\",
+		\"obj3\": \"Maya's ID\"
+	},
+	\"Stage2\": {
+		\"obj1\": \"Pill container\",
+		\"obj2\": \"Contraceptives\",
+		\"obj3\": \"Used towel\"
+	},
+	\"Stage3\": {
+		\"obj1\": \"Room key\",
+		\"obj2\": \"Maya's Journal\",
+		\"obj3\": \"Letters\"
+	},
+	\"Stage4\": {
+		\"obj1\": \"Maya's ID\",
+		\"obj2\": \"Keychain\",
+		\"obj3\": \"Scrunchie\"
+	}
+}
+
+@onready var item_list: VBoxContainer = $VBoxContainer/ItemList
+
+
+func _ready() -> void:
+	pass
+
+
+func show_stage(stage_name: String) -> void:
+	for child in item_list.get_children():
+		child.queue_free()
+
+	checklist_items.clear()
+
+	var evidence: Dictionary = EVIDENCE_NAMES.get(stage_name, {})
+
+	for object_name in evidence:
+		var checkbox := CheckBox.new()
+		checkbox.text = evidence[object_name]
+		checkbox.disabled = true
+
+		item_list.add_child(checkbox)
+		checklist_items[object_name] = checkbox
+
+
+func mark_found(object_name: String) -> void:
+	if checklist_items.has(object_name):
+		checklist_items[object_name].button_pressed = true
+"
 
 [node name="Control" type="Control" unique_id=657436377]
 process_mode = 1
@@ -187,7 +249,6 @@ offset_bottom = 1078.0
 texture_normal = ExtResource("13_w4qn4")
 
 [node name="Stage4" type="Panel" parent="." unique_id=1444889763]
-visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
@@ -248,6 +309,7 @@ theme_override_fonts/font = ExtResource("20_0h2ih")
 theme_override_font_sizes/font_size = 50
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=722084805]
+script = SubResource("GDScript_r763s")
 
 [node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=1059205164]
 material = SubResource("ShaderMaterial_scpvc")
@@ -257,3 +319,28 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="EvidenceChecklist" type="PanelContainer" parent="CanvasLayer" unique_id=1191598953]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.03
+offset_top = -546.385
+offset_right = 536.02966
+offset_bottom = -46.383545
+grow_vertical = 0
+offset_transform_enabled = true
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bgfmy")
+script = SubResource("GDScript_32d67")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/EvidenceChecklist" unique_id=2103946226]
+layout_mode = 2
+offset_transform_enabled = true
+
+[node name="Title" type="Label" parent="CanvasLayer/EvidenceChecklist/VBoxContainer" unique_id=3405867]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("20_0h2ih")
+
+[node name="ItemList" type="VBoxContainer" parent="CanvasLayer/EvidenceChecklist/VBoxContainer" unique_id=427143482]
+layout_mode = 2

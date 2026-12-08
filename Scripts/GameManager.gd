@@ -156,7 +156,7 @@ var six_am_monologue_panic: Array[String] = [
 
 func _ready() -> void:
 	add_to_group("game_manager") 
-
+	StoryData.case_completed.connect(_on_case_completed)
 	if characters_parent:
 		witnesses = characters_parent.get_children()
 
@@ -190,6 +190,19 @@ func register_clock_1(label: Label) -> void:
 
 func register_clock_2(label: Label) -> void:
 	clock_label_2 = label
+	
+func _on_case_completed(_case_id: String) -> void:
+	if not trigger_ending_on_true_cap:
+		return
+	# is_run_complete() is true only once all 4 interview cases are typed,
+	# so this only passes for the final manuscript.
+	if not StoryData.is_run_complete():
+		return
+	# Brief pause so the player sees "[Current Report Done]" before the cutscene
+	await _seq_wait(1.5)
+	if not is_inside_tree():
+		return
+	start_case_solved_ending()
 
 func update_clocks(time_str_1: String, time_str_2: String) -> void:
 	if is_instance_valid(clock_label_1):
@@ -990,8 +1003,6 @@ func _on_accept_pressed() -> void:
 			_apply_wrong_decision()
 	current_testimony = null
 	_on_close_button_pressed()
-	if case_solved:
-		start_case_solved_ending()
 
 func _on_decline_pressed() -> void:
 	if current_testimony and current_testimony.is_true:

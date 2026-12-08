@@ -231,7 +231,12 @@ func _trigger_random_event() -> void:
 	# Every event starts the "secure the room" countdown with its own time limit
 	_begin_challenge(window)
 
+
 func _play_event(anim_name: String, sound_player: AudioStreamPlayer) -> void:
+	# Show the flashing exclamation mark for 2 seconds first.
+	await WarningCue.show_warning(5.0)
+
+	# Play the anomaly sound only after the warning ends.
 	if sound_player:
 		if sound_player.stream != null:
 			print("PLAYING AUDIO: ", sound_player.name)
@@ -241,8 +246,8 @@ func _play_event(anim_name: String, sound_player: AudioStreamPlayer) -> void:
 	else:
 		print_debug("ERROR: sound_player reference is null!")
 
+	# Start the room animation after the warning ends.
 	if room_anim_player:
-		# Check available animations in the console
 		print("Available animations: ", room_anim_player.get_animation_list())
 
 		if room_anim_player.has_animation(anim_name):
