@@ -31,6 +31,20 @@ extends Node
 
 var poster_pause_active: bool = false
 
+# --- INTRO TUTORIAL SCREENS (shown after the intro dialogue, before the clock starts) ---
+@export_group("Intro Tutorials")
+@export var tutorial_click_delay: float = 2.0   # seconds a tutorial must be on screen before a click can advance it
+@onready var tutorial_rects: Array[TextureRect] = [
+	get_node_or_null("PosterFocusLayer/tutorial1"),
+	get_node_or_null("PosterFocusLayer/tutorial2"),
+	get_node_or_null("PosterFocusLayer/tutorial3"),
+]
+@export var tutorial_fade_duration: float = 0.5  # fade-in of each tutorial, and fade-out of the last one
+var _tutorial_tween: Tween = null
+var tutorial_active: bool = false
+var tutorial_index: int = 0
+var tutorial_can_advance: bool = false
+
 # --- TIME MANAGEMENT VARIABLES ---
 @export_group("Time Management")
 @export var clock_label: Label
@@ -171,6 +185,10 @@ func _ready() -> void:
 		
 	_end_jumpscare()
 
+	for t in tutorial_rects:
+		if t:
+			t.visible = false
+
 	if wanted_poster_rect:
 		if wanted_poster_texture:
 			wanted_poster_rect.texture = wanted_poster_texture
@@ -215,7 +233,7 @@ func update_clocks(time_str_1: String, time_str_2: String) -> void:
 		clock_label_2.text = time_str_2
 
 func _input(event: InputEvent) -> void:
-	if not in_conversation and not intro_dialogue_open and not poster_pause_active and not monologue_open:
+	if not in_conversation and not intro_dialogue_open and not poster_pause_active and not monologue_open and not tutorial_active:
 		return
 
 	var advance_pressed := false
@@ -228,6 +246,12 @@ func _input(event: InputEvent) -> void:
 		return
 
 	get_viewport().set_input_as_handled()
+
+	# Tutorial screens: clicks are ignored until the delay has passed.
+	if tutorial_active:
+		if tutorial_can_advance:
+			_advance_tutorial()
+		return
 
 	# First input after the poster appears dismisses it and continues the intro.
 	if poster_pause_active:
@@ -843,28 +867,119 @@ func _play_intro_line(idx: int) -> void:
 func _end_intro() -> void:
 	_hide_wanted_poster_focus()
 	intro_dialogue_open = false
-	in_intro = false
-	dominic.set_events_paused(false) 
+	# NOTE: in_intro stays true here so the clock / witnesses / events stay frozen during the tutorials.
+	var my_run := _run_id
 
 	if _active_type_tween and _active_type_tween.is_valid():
 		_active_type_tween.kill()
 	_active_type_tween = null
 
-	# Give the camera back to the player
-	var cam = get_tree().get_first_node_in_group("player_camera")
-	if cam and cam.has_method("unlock_camera"):
-		cam.unlock_camera()
-
-	# Fade the box out
+	# Fade the box out (camera stays locked until the tutorials are done)
 	if dialogue_ui:
 		if dialogue_ui.get_child_count() > 0:
 			var ui_root = dialogue_ui.get_child(0)
 			if "modulate" in ui_root:
 				var ui_tween = create_tween()
 				ui_tween.tween_property(ui_root, "modulate:a", 0.0, 0.4)
-				ui_tween.finished.connect(func(): dialogue_ui.visible = false)
-				return
+				await ui_tween.finished
 		dialogue_ui.visible = false
+		if my_run != _run_id or not is_inside_tree() or not in_intro:
+			return   # reset happened while fading
+
+	_start_tutorials()
+
+# ---------------- INTRO TUTORIALS ----------------
+func _start_tutorials() -> void:
+	var has_any := false
+	for t in tutorial_rects:
+		if t:
+			has_any = true
+	if not has_any:
+		_finish_intro()
+		return
+	tutorial_active = true
+	tutorial_index = -1
+	if poster_blur_rect:
+		poster_blur_rect.visible = true
+	_advance_tutorial()
+
+func _advance_tutorial() -> void:
+	var my_run := _run_id
+	var prev := tutorial_index
+	# Find the next tutorial that exists
+	var nxt := prev + 1
+	while nxt < tutorial_rects.size() and tutorial_rects[nxt] == null:
+		nxt += 1
+
+	# The last tutorial was clicked: fade it out, then start the shift
+	if nxt >= tutorial_rects.size():
+		tutorial_can_advance = false
+		if prev >= 0 and prev < tutorial_rects.size() and tutorial_rects[prev]:
+			if _tutorial_tween and _tutorial_tween.is_valid():
+				_tutorial_tween.kill()
+			_tutorial_tween = create_tween().set_parallel(true)
+			_tutorial_tween.tween_property(tutorial_rects[prev], "modulate:a", 0.0, tutorial_fade_duration)
+			if poster_blur_rect:
+				_tutorial_tween.tween_property(poster_blur_rect, "modulate:a", 0.0, tutorial_fade_duration)
+			await _tutorial_tween.finished
+			if my_run != _run_id or not is_inside_tree() or not tutorial_active:
+				return
+		_finish_intro()
+		return
+
+	# Fade the next one in on top of the previous (the previous is hidden only once the new one is fully visible,
+	# so nothing ever fades out except the last tutorial)
+	var prev_rect: TextureRect = null
+	if prev >= 0 and prev < tutorial_rects.size():
+		prev_rect = tutorial_rects[prev]
+	tutorial_index = nxt
+	tutorial_can_advance = false
+	var rect := tutorial_rects[nxt]
+	rect.modulate.a = 0.0
+	rect.visible = true
+	if _tutorial_tween and _tutorial_tween.is_valid():
+		_tutorial_tween.kill()
+	_tutorial_tween = create_tween().set_parallel(true)
+	_tutorial_tween.tween_property(rect, "modulate:a", 1.0, tutorial_fade_duration)
+	if prev < 0 and poster_blur_rect:
+		poster_blur_rect.modulate.a = 0.0
+		_tutorial_tween.tween_property(poster_blur_rect, "modulate:a", 1.0, tutorial_fade_duration)
+
+	await _tutorial_tween.finished
+	if my_run != _run_id or not is_inside_tree() or not tutorial_active or nxt != tutorial_index:
+		return
+	if prev_rect:
+		prev_rect.visible = false
+		prev_rect.modulate.a = 1.0
+
+	await get_tree().create_timer(maxf(0.0, tutorial_click_delay - tutorial_fade_duration), false).timeout
+	if my_run != _run_id or not is_inside_tree() or not tutorial_active or nxt != tutorial_index:
+		return
+	tutorial_can_advance = true
+
+func _hide_tutorials() -> void:
+	tutorial_active = false
+	tutorial_can_advance = false
+	tutorial_index = 0
+	if _tutorial_tween and _tutorial_tween.is_valid():
+		_tutorial_tween.kill()
+	_tutorial_tween = null
+	for t in tutorial_rects:
+		if t:
+			t.visible = false
+			t.modulate.a = 1.0
+	if poster_blur_rect:
+		poster_blur_rect.visible = false
+		poster_blur_rect.modulate.a = 1.0
+
+## Last step of the intro: everything is closed, so the clock and witness timer finally start.
+func _finish_intro() -> void:
+	_hide_tutorials()
+	in_intro = false
+	dominic.set_events_paused(false)
+	var cam = get_tree().get_first_node_in_group("player_camera")
+	if cam and cam.has_method("unlock_camera"):
+		cam.unlock_camera()
 
 # ---------------- GENERIC MONOLOGUE (game over) ----------------
 ## Called by anomaly.gd right before the game-over monologues.
@@ -1076,6 +1191,7 @@ func reset_state() -> void:
 	_active_type_tween = null
 
 	_hide_wanted_poster_focus()
+	_hide_tutorials()
 
 	# Cancel a game-over monologue / sequence if a reset happens mid-way
 	gameover_sequence_active = false
@@ -1258,6 +1374,7 @@ func test_game_over_1() -> void:
 		_active_type_tween.kill()
 	_active_type_tween = null
 	_hide_wanted_poster_focus()
+	_hide_tutorials()
 	if name_label: name_label.visible = false
 	if Accept: Accept.visible = false
 	if Decline: Decline.visible = false
@@ -1284,6 +1401,7 @@ func test_case_solved_ending() -> void:
 	_active_type_tween = null
 
 	_hide_wanted_poster_focus()
+	_hide_tutorials()
 	if name_label:
 		name_label.visible = false
 	if Accept:

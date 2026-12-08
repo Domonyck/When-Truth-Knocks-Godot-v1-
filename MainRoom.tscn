@@ -85,8 +85,11 @@
 [ext_resource type="FontFile" uid="uid://1qviefdhvfht" path="res://WindowsDesktop/JMH Typewriter.otf" id="76_vyryn"]
 [ext_resource type="AudioStream" uid="uid://ddhqmx56pbuoh" path="res://assets/Sounds/universfield-door-knock-291150.mp3" id="77_um5f3"]
 [ext_resource type="AudioStream" uid="uid://0wjy08txe545" path="res://assets/Sounds/universfield-fast-knocking-on-door-352704.mp3" id="78_1syxo"]
+[ext_resource type="Texture2D" uid="uid://c5ibxk38u40ux" path="res://assets/tutorial.png" id="78_64nfr"]
 [ext_resource type="AudioStream" uid="uid://bign4bijwgwxp" path="res://assets/Sounds/universfield-banging-on-door-192163 (mp3cut.net).mp3" id="79_4ntlq"]
+[ext_resource type="Texture2D" uid="uid://ctb4nqocb5itq" path="res://assets/tutorial2.png" id="79_cta8j"]
 [ext_resource type="AudioStream" uid="uid://ckoqxt2sdkqkw" path="res://assets/Sounds/universfield-door-close-123784.mp3" id="80_1rpej"]
+[ext_resource type="Texture2D" uid="uid://d0capy1j88ssf" path="res://assets/tutorial3.png" id="80_sbdqq"]
 [ext_resource type="AudioStream" uid="uid://wnwj8a1f685h" path="res://assets/freesound_community-alarm-clock-90867.mp3" id="81_vyryn"]
 [ext_resource type="AudioStream" uid="uid://mh2jpp2hur3t" path="res://assets/Sounds/ribhavagrawal-heavy-breathing-sound-effect-type-02-294195.mp3" id="82_1syxo"]
 [ext_resource type="AudioStream" uid="uid://csq2skvmqoctk" path="res://assets/Sounds/yarzur_ofc-sfx19-crash-338379.mp3" id="83_4ntlq"]
@@ -1136,6 +1139,30 @@ offset_right = 1932.0
 offset_bottom = 2020.0
 scale = Vector2(0.5275161, 0.4353614)
 texture = ExtResource("75_vthu4")
+
+[node name="tutorial1" type="TextureRect" parent="GameManager/PosterFocusLayer" unique_id=951871587]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("78_64nfr")
+
+[node name="tutorial2" type="TextureRect" parent="GameManager/PosterFocusLayer" unique_id=250009372]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("79_cta8j")
+
+[node name="tutorial3" type="TextureRect" parent="GameManager/PosterFocusLayer" unique_id=1576382722]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("80_sbdqq")
 
 [node name="Knock1" type="AudioStreamPlayer" parent="GameManager" unique_id=2027047851]
 stream = ExtResource("77_um5f3")
