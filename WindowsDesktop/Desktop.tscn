@@ -17,13 +17,13 @@
 [ext_resource type="Script" uid="uid://b3s4q7ewvr0wa" path="res://WindowsDesktop/window_dialog.gd" id="7_jxju5"]
 [ext_resource type="Script" uid="uid://bq04howwaxtq1" path="res://WindowsDesktop/Desktop.gd" id="8"]
 [ext_resource type="Script" uid="uid://dmcmgr7x86bcf" path="res://WindowsDesktop/timer.gd" id="10_506vr"]
-[ext_resource type="Texture2D" uid="uid://o4rspx2338ym" path="res://assets/TUTORIAL.png" id="10_enatx"]
 [ext_resource type="Shader" uid="uid://b36d4lhtok4yi" path="res://WindowsDesktop/Desktop2D.gdshader" id="12_4upda"]
 [ext_resource type="Script" uid="uid://baveadn6se0a4" path="res://WindowsDesktop/noteTypingGame.gd" id="13_utm18"]
 [ext_resource type="AudioStream" uid="uid://d2tymg77aktjx" path="res://assets/Sounds/keyboard-393908.mp3" id="14_ig6x2"]
 [ext_resource type="AudioStream" uid="uid://3ult647ohixu" path="res://assets/Sounds/space-bar-press-slightly-loud-94422.mp3" id="15_5p434"]
 [ext_resource type="Script" uid="uid://d00o82wnarpc7" path="res://WindowsDesktop/glitch_random.gd" id="19_ipd6s"]
 [ext_resource type="Shader" uid="uid://d2bjn4lt5rl7" path="res://Scripts/glitch.gdshader" id="19_scpvc"]
+[ext_resource type="Texture2D" uid="uid://bmgx105u3e7id" path="res://assets/internetnews.png" id="21_bmlpe"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1vivr"]
 bg_color = Color(0.7179641, 0.7179642, 0.7179641, 1)
@@ -334,6 +334,7 @@ text = "    OBJECTIVES
 ➢ Esc: Terminate terminal session."
 
 [node name="Notepad2" type="Panel" parent="." unique_id=1602833461]
+visible = false
 self_modulate = Color(0.6847319, 0.6847319, 0.6847319, 1)
 texture_filter = 1
 layout_mode = 1
@@ -419,7 +420,6 @@ theme_override_font_sizes/font_size = 64
 text = "Time: 30 WPM: 0 Acc: 100%"
 
 [node name="WindowDialog2" type="Panel" parent="." unique_id=1181825024]
-visible = false
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 8
@@ -497,7 +497,7 @@ layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="WindowDialog2/Panel2/ScrollContainer/CenterContainer" unique_id=340004074]
 layout_mode = 2
-texture = ExtResource("10_enatx")
+texture = ExtResource("21_bmlpe")
 expand_mode = 3
 stretch_mode = 5
 
