@@ -5,7 +5,7 @@ extends AudioStreamPlayer
 
 @export_group("Storm Timing")
 @export var min_strike_interval: float = 45.0
-@export var max_strike_interval: float = 55.0
+@export var max_strike_interval: float = 60.0
 @export var thunder_delays: Array[float] = [1.0, 3.0, 4.0]
 
 @export_group("Blackout Integration")

@@ -395,7 +395,7 @@ func _watch_unanswered_knock() -> void:
 		return                      # door was opened, or an ending started
 
 	_warning_shown = true
-	WarningCue.show_message("Someone is at the Door", 10.0)
+	WarningCue.show_message("OPEN THE DOOR", 10.0)
 	
 func _on_6_am_reached() -> void:
 	print("6:00 AM REACHED! The shift is over.")
@@ -1171,6 +1171,16 @@ func show_time() -> void:
 func is_witness_busy() -> bool:
 	var door_has_visitor: bool = door != null and door.has_visitor
 	return in_intro or gameover_sequence_active or case_solved_active or monologue_open or active_witness != null or waiting_for_door or witness_exiting or door_has_visitor
+
+## Used by anomaly.gd to decide if a NEW anomaly may start.
+## Unlike is_witness_busy(), a witness who is only knocking / waiting outside
+## (door still closed) does NOT block anomalies. Anomalies stay blocked once the
+## door is being opened, during the conversation, while the witness leaves,
+## and during the intro / monologues / endings.
+func is_witness_blocking_anomaly() -> bool:
+	var door_in_use: bool = door != null and (door.is_open or door.is_animating)
+	return in_intro or gameover_sequence_active or case_solved_active or monologue_open \
+		or active_witness != null or witness_exiting or door_in_use
 
 func _is_anomaly_active() -> bool:
 	var a = get_tree().get_first_node_in_group("anomaly_manager")

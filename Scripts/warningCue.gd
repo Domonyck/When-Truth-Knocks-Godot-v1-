@@ -91,7 +91,7 @@ func show_warning(duration: float = 2.0) -> void:
 	_label.add_theme_color_override("font_color", Color.WHITE)
 
 
-func show_message(text: String, duration: float = 5.0, blink: bool = true) -> void:
+func show_message(text: String, duration: float = 10.0, blink: bool = true) -> void:
 	_notification_id += 1
 	var current_id := _notification_id
 

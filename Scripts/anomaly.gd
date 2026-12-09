@@ -49,10 +49,13 @@ var _external_sequence: bool = false
 # Seconds the player gets to secure the room, depending on which event played
 const WINDOW_NORMAL_WALK: float = 12.5
 const WINDOW_FAST_WALK: float = 6.0
-const WINDOW_NORMAL_TAP: float = 3.0
-const WINDOW_FAST_TAP: float = 3.0
+const WINDOW_NORMAL_TAP: float = 6.0
+const WINDOW_FAST_TAP: float = 6.0
 # Seconds the warning stays on screen before game over kicks in.
 const GAME_OVER_DELAY: float = 3.0
+# Seconds the exclamation-mark warning shows BEFORE the event starts.
+# This lead time is NOT part of the event's "secure the room" window.
+const WARNING_LEAD_TIME: float = 5.0
 
 # static_body_3d.gd automatically re-opens the blinds 7 seconds after they are closed.
 # true  = blinds count as secured if the player closed them at any point during the window
@@ -69,6 +72,7 @@ const SCRIPT_BILLBOARD: String = "Billboard.gd"
 
 var _lives: int = MAX_LIVES
 var _challenge_active: bool = false
+var _warning_active: bool = false   # true while the pre-event warning is on screen
 var _challenge_timer: float = 0.0
 var _game_over: bool = false
 var _blinds_closed_seen: bool = false
@@ -135,6 +139,7 @@ func reset_state() -> void:
 	# Reset the hidden lives / challenge
 	_lives = MAX_LIVES
 	_challenge_active = false
+	_warning_active = false
 	_challenge_timer = 0.0
 	_blinds_closed_seen = false
 	_game_over = false
@@ -153,10 +158,21 @@ func _witness_event_active() -> bool:
 	var gm = get_tree().get_first_node_in_group("game_manager")
 	return gm != null and gm.has_method("is_witness_busy") and gm.is_witness_busy()
 
+# Used ONLY to decide whether a new anomaly may start. A witness who is just
+# knocking / waiting outside the closed door no longer blocks anomalies; an open
+# door, an interview, a leaving witness, monologues and endings still do.
+func _witness_blocks_new_anomaly() -> bool:
+	var gm = get_tree().get_first_node_in_group("game_manager")
+	if gm == null:
+		return false
+	if gm.has_method("is_witness_blocking_anomaly"):
+		return gm.is_witness_blocking_anomaly()
+	return _witness_event_active()   # fallback to the old behaviour
+
 # GameManager asks this before it knocks. True while an anomaly event is running:
 # its sound, its "secure the room" countdown, or a life-lost sound (even a queued one).
 func is_anomaly_active() -> bool:
-	if _challenge_active or not _pending_life_audio.is_empty():
+	if _warning_active or _challenge_active or not _pending_life_audio.is_empty():
 		return true
 	for p in [sound_1, sound_2, sound_3, sound_4, life_lost_1, life_lost_2, life_lost_3]:
 		if p and p.playing:
@@ -181,9 +197,10 @@ func _process(delta: float) -> void:
 	elapsed_time += delta
 	cooldown_timer -= delta
 
-	# Never start an anomaly while a witness is knocking / present.
+	# Never start an anomaly while a witness is being interviewed / leaving / the door is open.
+	# A witness that is only waiting outside the closed door does NOT block it.
 	# The cooldown stays at <= 0, so it fires the moment the witness is done.
-	if cooldown_timer <= 0.0 and not _witness_event_active():
+	if cooldown_timer <= 0.0 and not _witness_blocks_new_anomaly():
 		_trigger_random_event()
 		_schedule_next_event()
 
@@ -197,46 +214,58 @@ func _schedule_next_event() -> void:
 
 	if total_minutes < 3.0:
 		min_delay = 75.0
-		max_delay = 120.0
+		max_delay = 100.0
 	elif total_minutes < 6.0:
-		min_delay = 65.0
+		min_delay = 60.0
 		max_delay = 100.0
 	elif total_minutes < 9.0:
 		min_delay = 60.0
 		max_delay = 80.0
 	else:
 		min_delay = 45.0
-		max_delay = 75.0
+		max_delay = 70.0
 
 	cooldown_timer = randf_range(min_delay, max_delay)
 
 func _trigger_random_event() -> void:
 	var roll := randi_range(1, 4)
 	var window: float
+	var anim_name: String
+	var player: AudioStreamPlayer
 
 	match roll:
 		1:
-			_play_event("normal_walk", sound_1)
+			anim_name = "normal_walk"
+			player = sound_1
 			window = WINDOW_NORMAL_WALK
 		2:
-			_play_event("fast_walk", sound_2)
+			anim_name = "fast_walk"
+			player = sound_2
 			window = WINDOW_FAST_WALK
 		3:
-			_play_event("normal_tap", sound_3)
+			anim_name = "normal_tap"
+			player = sound_3
 			window = WINDOW_NORMAL_TAP
 		4:
-			_play_event("fast_tap", sound_4)
+			anim_name = "fast_tap"
+			player = sound_4
 			window = WINDOW_FAST_TAP
 
-	# Every event starts the "secure the room" countdown with its own time limit
+	# 1) Warning first. The challenge timer is NOT running yet.
+	var my_run := _run_id
+	_warning_active = true
+	await WarningCue.show_warning(WARNING_LEAD_TIME)
+	_warning_active = false
+	if my_run != _run_id or _game_over:
+		return   # reset or game over happened during the warning
+
+	# 2) Warning is over: the event plays and its own time window starts now
+	_play_event(anim_name, player)
 	_begin_challenge(window)
 
 
 func _play_event(anim_name: String, sound_player: AudioStreamPlayer) -> void:
-	# Show the flashing exclamation mark for 2 seconds first.
-	await WarningCue.show_warning(5.0)
-
-	# Play the anomaly sound only after the warning ends.
+	# Called right after the warning ends: play the anomaly sound.
 	if sound_player:
 		if sound_player.stream != null:
 			print("PLAYING AUDIO: ", sound_player.name)
