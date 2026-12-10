@@ -32,7 +32,15 @@ func _ready() -> void:
 	_update_power_state()
 	night_ambience_29548.play()
 	_reset_blackout_timer()
-
+func _unhandled_input(event: InputEvent) -> void:
+	# DEBUG: press B to force a blackout (editor / debug builds only)
+	if not OS.is_debug_build():
+		return
+	if Engine.get_meta("menu_paused", false):
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B:
+		force_blackout(true)   # true = ignore the "witness is busy" check
+		
 func _process(delta: float) -> void:
 	if Engine.get_meta("menu_paused", false):
 		return

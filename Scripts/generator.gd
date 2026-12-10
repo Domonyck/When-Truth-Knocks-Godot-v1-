@@ -40,7 +40,8 @@ var _hint: Label
 var _all_sounds: Array[AudioStreamPlayer] = []    # sounds 1-7, never changes
 var _sound_pool: Array[AudioStreamPlayer] = []    # sounds not played yet; shrinks over the game
 var _audio_session_id := 0                        # invalidates stale sound loops when a session ends/restarts
-
+var good_count := 0   # "good" hits banked toward the next dot
+@export var goods_per_dot := 2
 func _ready() -> void:
 	# The generator and its canvas layer must keep running while the tree is paused
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -75,6 +76,8 @@ func _on_blackout() -> void:
 		door.blackout_active = true
 	power_out = true
 	next_check = 0
+	good_count = 0
+	
 
 func _on_power_restored() -> void:
 	if door:
@@ -105,22 +108,25 @@ func _trigger_next_check() -> void:
 	var t : float = float(next_check) / max(total_checks - 1, 1)
 	
 	# Interpolate speed and pass 't' to skill_check
-	var current_speed : int = lerp(start_speed, end_speed, t)
-	skill_check.start_check(current_speed, next_check, total_checks, t)
+	var current_speed : float = lerp(start_speed, end_speed, t)
+	skill_check.start_check(current_speed, next_check, total_checks, t, good_count > 0)
 
 func _on_check_finished(result: String) -> void:
 	match result:
-		"great", "good":
+		"great":
 			next_check += 1
+			good_count = 0          # optional: drop any half-progress
+		"good":
+			good_count += 1
+			if good_count >= goods_per_dot:
+				good_count = 0
+				next_check += 1
 		"miss":
-			# Optional: Decide if a miss resets progress or just shakes. 
-			# Keeping it simple: a miss just shakes, but you can add penalty logic here if desired.
 			_shake_camera()
 
 	if next_check >= total_checks:
 		_finish()
 	else:
-		# Automatically trigger the next check right after finishing the previous one
 		_trigger_next_check()
 
 func _finish() -> void:
@@ -136,6 +142,7 @@ func _start_session() -> void:
 	session_active = true
 	dominic.set_events_paused(true)   # freeze anomaly events during the repair
 	next_check = 0
+	good_count = 0
 	_start_session_audio()
 	for n in clock_nodes:
 		if is_instance_valid(n):
@@ -178,6 +185,7 @@ func reset_state() -> void:
 	session_active = false
 	power_out = false
 	next_check = 0
+	good_count = 0
 	if door:
 		door.blackout_active = false
 

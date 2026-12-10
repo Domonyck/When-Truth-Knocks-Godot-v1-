@@ -213,17 +213,17 @@ func _schedule_next_event() -> void:
 	var max_delay: float
 
 	if total_minutes < 3.0:
-		min_delay = 75.0
-		max_delay = 100.0
+		min_delay = 65.0
+		max_delay = 85.0
 	elif total_minutes < 6.0:
-		min_delay = 60.0
-		max_delay = 100.0
+		min_delay = 55.0
+		max_delay = 75.0
 	elif total_minutes < 9.0:
-		min_delay = 60.0
-		max_delay = 80.0
+		min_delay = 55.0
+		max_delay = 75.0
 	else:
 		min_delay = 45.0
-		max_delay = 70.0
+		max_delay = 65.0
 
 	cooldown_timer = randf_range(min_delay, max_delay)
 

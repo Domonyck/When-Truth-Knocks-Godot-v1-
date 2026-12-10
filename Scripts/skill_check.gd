@@ -23,13 +23,15 @@ var active := false
 var checks_done := 0
 var total_checks := 3
 var _warmup := 0.0
+var half_done := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hide()
 
 # Accept progress factor 't' (normalized float from 0.0 to 1.0)
-func start_check(speed: float, done: int, total: int, t: float = 0.0) -> void:
+func start_check(speed: float, done: int, total: int, t: float = 0.0, half: bool = false) -> void:
+	half_done = half
 	needle_speed = speed
 	checks_done = done
 	total_checks = total
@@ -86,3 +88,6 @@ func _draw() -> void:
 			draw_circle(p, 7, Color.WHITE)
 		else:
 			draw_arc(p, 7, 0, TAU, 16, Color(1, 1, 1, 0.5), 2.0)
+			if i == checks_done and half_done:
+			# left half filled (a thick arc of radius 3.5 and width 7 acts as a filled half-disc)
+				draw_arc(p, 3.5, PI * 0.5, PI * 1.5, 8, Color.WHITE, 7.0)
