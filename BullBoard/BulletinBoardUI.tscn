@@ -282,7 +282,7 @@ offset_transform_enabled = true
 [node name="Title" type="Label" parent="CanvasLayer/EvidenceChecklist/VBoxContainer" unique_id=3405867]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("20_0h2ih")
-theme_override_font_sizes/font_size = 70
+theme_override_font_sizes/font_size = 55
 
 [node name="ItemList" type="VBoxContainer" parent="CanvasLayer/EvidenceChecklist/VBoxContainer" unique_id=427143482]
 layout_mode = 2
