@@ -10,7 +10,7 @@ shader_parameter/blur_amount = 5.0
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=1388320112]
 process_mode = 3
-layer = 10
+layer = 100
 script = ExtResource("1_xwsa7")
 
 [node name="Control" type="Control" parent="." unique_id=1916842550]

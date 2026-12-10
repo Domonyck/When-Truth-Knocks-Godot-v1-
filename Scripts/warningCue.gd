@@ -100,7 +100,7 @@ func show_message(text: String, duration: float = 10.0, blink: bool = true) -> v
 
 	_label.text = text
 	_label.add_theme_font_size_override("font_size", 36)
-	_label.add_theme_color_override("font_color", Color.RED if blink else Color.WHITE)
+	_label.add_theme_color_override("font_color", Color.DARK_ORANGE if blink else Color.WHITE)
 
 	_panel.modulate.a = 1.0
 

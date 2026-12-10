@@ -13,7 +13,7 @@ extends CanvasLayer
 @export_group("Timing")
 @export var roll_interval: float = 10.0   # seconds between dice rolls
 @export var cooldown: float = 20.0        # pause after a glitch ends
-
+@onready var glitchsound: AudioStreamPlayer = $"../GregorquendelSciFiSoundEffectDesignedCircuitsGlitch06200812"
 var _gm: Node = null
 var _playing: bool = false
 var _time_left: float = 0.0
@@ -24,7 +24,9 @@ func _ready() -> void:
 	visible = false
 
 func _process(delta: float) -> void:
-	if Engine.get_meta("menu_paused", false):
+	var paused: bool = Engine.get_meta("menu_paused", false)
+	glitchsound.stream_paused = paused
+	if paused:
 		return
 
 	if _gm == null or not is_instance_valid(_gm):
@@ -63,9 +65,12 @@ func _start_glitch(duration: float) -> void:
 	_playing = true
 	_time_left = duration
 	visible = true
+	if glitchsound:
+		glitchsound.play()
 	print("[Glitch] PLAYING for ", duration, "s")
 
 func _stop_glitch() -> void:
 	_playing = false
 	_cooldown_left = cooldown
 	visible = false
+	glitchsound.stop()
