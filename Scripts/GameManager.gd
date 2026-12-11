@@ -1356,14 +1356,6 @@ func _end_jumpscare() -> void:
 		jumpscare_audio.stop()
 
 # ---------------- TEST / DEBUG TRIGGER ----------------
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_END:
-			get_viewport().set_input_as_handled()
-			test_case_solved_ending()
-		elif event.keycode == KEY_PAGEDOWN:
-			get_viewport().set_input_as_handled()
-			test_game_over_1()
 			
 func test_game_over_1() -> void:
 	if gameover_sequence_active or case_solved_active or shift_ended:

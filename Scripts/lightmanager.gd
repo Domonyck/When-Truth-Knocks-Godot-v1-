@@ -38,8 +38,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if Engine.get_meta("menu_paused", false):
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B:
-		force_blackout(true)   # true = ignore the "witness is busy" check
+
 		
 func _process(delta: float) -> void:
 	if Engine.get_meta("menu_paused", false):

@@ -420,10 +420,6 @@ func _sequence_cancelled(my_run: int) -> bool:
 func is_game_over() -> bool:
 	return _game_over
 	
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_PAGEUP:
-		get_viewport().set_input_as_handled()
-		test_game_over_2()
 
 func test_game_over_2() -> void:
 	if _game_over or _external_sequence:
